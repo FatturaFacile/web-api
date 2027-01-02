@@ -140,8 +140,10 @@ public sealed class SupplierPortalTests(CustomerPortalTests.PortalApiFactory fac
         using var suspended = await portal.GetAsync(new Uri($"{Self}/me", UriKind.Relative));
         Assert.Equal(HttpStatusCode.Unauthorized, suspended.StatusCode);
         _ = await PostAsync(client, $"{Staff}/portal-users/{user.Id()}/reactivate", new { });
-        _ = await PostAsync(portal, $"{Self}/logout", new { });
         _ = await DataAsync(portal, $"{Self}/activity");
+        _ = await PostAsync(portal, $"{Self}/logout", new { });
+        using var gone = await portal.GetAsync(new Uri($"{Self}/activity", UriKind.Relative));
+        Assert.Equal(HttpStatusCode.Unauthorized, gone.StatusCode);
         using var ended = await portal.PostJsonAsync($"{Self}/auth/logout", new { });
         Assert.Equal(HttpStatusCode.Unauthorized, ended.StatusCode);
     }

@@ -58,7 +58,8 @@ public sealed class SalesKpisTests(ApiFactory factory) : IClassFixture<ApiFactor
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         _ = await client.RequestFromInvoiceAsync(contact);
 
-        var data = await KpisAsync(client);
+        // The return opens today: the period reaches the end of the current year.
+        var data = await KpisAsync(client, string.Create(System.Globalization.CultureInfo.InvariantCulture, $"from=2026-01-01&to={DateTime.UtcNow.Year}-12-31"));
 
         Assert.Equal(1, data.GetProperty("returns").GetProperty("opened").GetInt32());
         Assert.Equal(0, data.GetProperty("returns").GetProperty("credited").GetInt32());
@@ -100,9 +101,9 @@ public sealed class SalesKpisTests(ApiFactory factory) : IClassFixture<ApiFactor
         Assert.Equal(HttpStatusCode.OK, readerResponse.StatusCode);
     }
 
-    private static async Task<JsonElement> KpisAsync(HttpClient client)
+    private static async Task<JsonElement> KpisAsync(HttpClient client, string period = Period)
     {
-        using var response = await client.GetAtAsync($"{Path}?{Period}");
+        using var response = await client.GetAtAsync($"{Path}?{period}");
         var json = await response.ReadJsonAsync();
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return json.GetProperty("data").Clone();
