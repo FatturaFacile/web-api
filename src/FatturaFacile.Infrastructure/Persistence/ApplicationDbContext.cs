@@ -1410,6 +1410,21 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the assoc_data_subject_requests rows.</summary>
     public DbSet<AssociationDataSubjectRequest> AssociationDataSubjectRequests => Set<AssociationDataSubjectRequest>();
 
+    /// <summary>Gets the assoc_import_batches rows.</summary>
+    public DbSet<AssociationImportBatch> AssociationImportBatches => Set<AssociationImportBatch>();
+
+    /// <summary>Gets the assoc_reimbursement_attachments rows.</summary>
+    public DbSet<AssociationReimbursementAttachment> AssociationReimbursementAttachments => Set<AssociationReimbursementAttachment>();
+
+    /// <summary>Gets the assoc_shift_assignments rows.</summary>
+    public DbSet<AssociationShiftAssignment> AssociationShiftAssignments => Set<AssociationShiftAssignment>();
+
+    /// <summary>Gets the assoc_shift_availabilities rows.</summary>
+    public DbSet<AssociationShiftAvailability> AssociationShiftAvailabilities => Set<AssociationShiftAvailability>();
+
+    /// <summary>Gets the assoc_statement_mappings rows.</summary>
+    public DbSet<AssociationStatementMapping> AssociationStatementMappings => Set<AssociationStatementMapping>();
+
     /// <summary>Gets the assoc_consents rows.</summary>
     public DbSet<AssociationConsent> AssociationConsents => Set<AssociationConsent>();
 

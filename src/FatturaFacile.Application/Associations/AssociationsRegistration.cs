@@ -71,6 +71,7 @@ public static class AssociationsRegistration
         _ = services.AddScoped<Catalogs.CatalogOpener>();
         _ = services.AddScoped<Certificates.CertificateListing>();
         _ = services.AddScoped<AssociationJurisdiction>();
+        _ = services.AddScoped<RegistryImports.RegistryDuplicateDetector>();
         return services;
     }
 }

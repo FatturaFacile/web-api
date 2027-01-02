@@ -2651,6 +2651,8 @@
   "ASSOCIATIONS.MSG_ERRORE_NEL_CARICAMENTO_DEL_LIBRO_SOCI": "Fehler beim Laden des Mitgliederverzeichnisses",
   "ASSOCIATIONS.MSG_IMPOSSIBILE_RIMUOVERE_IL_SOCIO": "Mitglied konnte nicht entfernt werden",
   "ASSOCIATIONS.MSG_LIQUIDAZIONE_RIMBORSO_REGISTRATA": "Auszahlung der Rückerstattung erfasst",
+  "ASSOCIATIONS.MSG_RIMBORSO_APPROVATO": "Spesenerstattung genehmigt",
+  "ASSOCIATIONS.MSG_RIMBORSO_RESPINTO": "Spesenerstattung abgelehnt",
   "ASSOCIATIONS.MSG_NUOVO_CORSO_CREATO": "Neuer Kurs erstellt",
   "ASSOCIATIONS.MSG_NUOVO_SOCIO_ISCRITTO_AL_LIBRO_SOCI": "Neues Mitglied im Mitgliederverzeichnis eingetragen",
   "ASSOCIATIONS.MSG_PAGAMENTO_QUOTA_REGISTRATO": "Beitragszahlung erfasst",

@@ -36,7 +36,7 @@ public sealed class AssociationSetting : BaseEnterpriseEntity, ITenantEntity
     public string DefaultReceiptKind { get; set; } = "simple";
 
     /// <summary>Gets or sets the JSON array of days before due date to send fee reminders.</summary>
-    public string FeeReminderDaysJson { get; set; } = "[7,1]";
+    public string FeeReminderDaysJson { get; set; } = "[30,15,7]";
 
     /// <summary>Gets or sets the JSON array of days before expiry to send renewal reminders.</summary>
     public string RenewalReminderDaysJson { get; set; } = "[30,7]";
@@ -73,6 +73,18 @@ public sealed class AssociationSetting : BaseEnterpriseEntity, ITenantEntity
 
     /// <summary>Gets or sets the maximum number of proxies a single participant may hold in a meeting.</summary>
     public int? MaxProxiesPerHolder { get; set; }
+
+    /// <summary>Gets or sets the ledger account of reimbursements without one of their own or of their campaign.</summary>
+    public Guid? ReimbursementAccountId { get; set; }
+
+    /// <summary>Gets or sets how many days before a shift its missing volunteers are reported.</summary>
+    public int ShiftAlertDays { get; set; } = 3;
+
+    /// <summary>Gets or sets how many days before expiry trainings and insurance are reported.</summary>
+    public int VolunteerExpiryAlertDays { get; set; } = 30;
+
+    /// <summary>Gets or sets the day the regime of law 398/1991 was opted for.</summary>
+    public DateOnly? Lex398Since { get; set; }
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
