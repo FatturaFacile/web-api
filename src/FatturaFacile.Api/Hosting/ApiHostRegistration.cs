@@ -14,6 +14,7 @@ using FatturaFacile.Api.BusinessIntelligence;
 using FatturaFacile.Api.CertifiedMail;
 using FatturaFacile.Api.Cmms;
 using FatturaFacile.Api.ConsignmentStock;
+using FatturaFacile.Api.CustomerSatisfaction;
 using FatturaFacile.Api.ContractAuthoring;
 using FatturaFacile.Api.DangerousGoods;
 using FatturaFacile.Api.DataExport;
@@ -230,6 +231,8 @@ public static class ApiHostRegistration
         _ = services.AddHostedService<SdsDispatchHostedService>();
         _ = services.AddSingleton<ConsignmentDeadlineRunner>();
         _ = services.AddHostedService<ConsignmentDeadlineHostedService>();
+        _ = services.AddSingleton<SurveyWorkerRunner>();
+        _ = services.AddHostedService<SurveyHostedService>();
         _ = services.AddSingleton<Crm.CrmActivityReminderRunner>();
         _ = services.AddHostedService<Crm.CrmActivityReminderHostedService>();
         _ = services.AddSingleton<OaiTransmissionRunner>();

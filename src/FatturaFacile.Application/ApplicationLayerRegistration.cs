@@ -37,6 +37,7 @@ using FatturaFacile.Application.CollaborationWorkspace;
 using FatturaFacile.Application.CollectionRemittances;
 using FatturaFacile.Application.Communication;
 using FatturaFacile.Application.ConsignmentStock;
+using FatturaFacile.Application.CustomerSatisfaction;
 using FatturaFacile.Application.ContractAuthoring;
 using FatturaFacile.Application.ContractRegister;
 using FatturaFacile.Application.Controlling;
@@ -289,6 +290,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Beekeeping",
         "FatturaFacile.Application.BondedWarehouses",
         "FatturaFacile.Application.ConsignmentStock",
+        "FatturaFacile.Application.CustomerSatisfaction",
         "FatturaFacile.Application.InventoryOptimization",
         "FatturaFacile.Application.CertifiedMail",
         "FatturaFacile.Application.Childcare",
@@ -541,6 +543,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddScoped<AlertWriter>();
         _ = services.AddCatalog();
         _ = services.AddConsignmentStock();
+        _ = services.AddCustomerSatisfaction();
         _ = services.AddInventoryOptimization();
         _ = services.AddReturnableItems();
         _ = services.AddSupplierCatalogs();

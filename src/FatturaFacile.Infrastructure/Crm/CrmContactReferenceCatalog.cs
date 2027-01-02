@@ -30,6 +30,10 @@ public static class CrmContactReferenceCatalog
         Move((Domain.Crm.CrmOpportunity e) => e.ContactId),
         Move((Domain.Crm.CrmPartyLink e) => e.ContactId),
         Keep((Domain.Crm.PortalAccessToken e) => e.ContactId),
+
+        // Customer satisfaction: the fatigue cooldown and the opt-out follow the surviving customer.
+        Move((Domain.CustomerSatisfaction.SurveyDispatch e) => e.CustomerId),
+        Move((Domain.CustomerSatisfaction.SurveyOptOut e) => e.CustomerId),
         Keep((Domain.MasterData.DuplicateCandidate e) => e.ExistingPartnerId),
         Keep((Domain.MasterData.DuplicateCandidate e) => e.OtherPartnerId),
         Keep((Domain.MasterData.PartnerMergeAudit e) => e.SurvivorPartnerId),

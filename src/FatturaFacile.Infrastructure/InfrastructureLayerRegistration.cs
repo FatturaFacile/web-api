@@ -267,6 +267,8 @@ public static class InfrastructureLayerRegistration
         _ = services.AddFiscalPrinterInfrastructure();
         _ = services.AddAssociationsInfrastructure(configuration);
         _ = services.AddCertifiedMailInfrastructure(configuration);
+        _ = services.AddOptions<Application.CustomerSatisfaction.CustomerSatisfactionOptions>()
+            .Bind(configuration.GetSection(Application.CustomerSatisfaction.CustomerSatisfactionOptions.SectionName));
         _ = services.AddOptions<Application.Childcare.ChildcareOptions>().Bind(configuration.GetSection("Childcare"));
         _ = services.AddOptions<Childcare.ChildcareStorageOptions>().Bind(configuration.GetSection(Childcare.ChildcareStorageOptions.SectionName));
         services.TryAddScoped<Application.Childcare.IChildcareFileStore, Childcare.FileSystemChildcareFileStore>();

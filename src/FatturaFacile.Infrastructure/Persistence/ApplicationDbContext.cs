@@ -2163,6 +2163,15 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the consortium cost allocations.</summary>
     public DbSet<Domain.InventoryOptimization.ConsortiumAllocation> ConsortiumAllocations => Set<Domain.InventoryOptimization.ConsortiumAllocation>();
 
+    /// <summary>Gets the survey rules of customer satisfaction.</summary>
+    public DbSet<Domain.CustomerSatisfaction.SurveyTemplate> SurveyTemplates => Set<Domain.CustomerSatisfaction.SurveyTemplate>();
+
+    /// <summary>Gets the survey invitations.</summary>
+    public DbSet<Domain.CustomerSatisfaction.SurveyDispatch> SurveyDispatches => Set<Domain.CustomerSatisfaction.SurveyDispatch>();
+
+    /// <summary>Gets the survey opt-outs.</summary>
+    public DbSet<Domain.CustomerSatisfaction.SurveyOptOut> SurveyOptOuts => Set<Domain.CustomerSatisfaction.SurveyOptOut>();
+
     /// <inheritdoc/>
     protected override void OnModelCreating(ModelBuilder builder)
     {
