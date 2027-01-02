@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Outbox;
 using FatturaFacile.Application.Outbox.Contracts;
@@ -46,9 +47,15 @@ public sealed class OutboxTestHost : IAsyncDisposable
     {
         var directory = Directory.CreateTempSubdirectory("fatturafacile-outbox").FullName;
         var postgreSql = string.Equals(provider, OutboxProviders.PostgreSql, StringComparison.Ordinal);
+        var database = $"outbox_{Guid.CreateVersion7():N}";
         var connectionString = postgreSql
-            ? new NpgsqlConnectionStringBuilder(OutboxProviders.PostgreSqlServer) { Database = $"outbox_{Guid.CreateVersion7():N}", Pooling = false }.ConnectionString
+            ? new NpgsqlConnectionStringBuilder(OutboxProviders.PostgreSqlServer) { Database = database, Pooling = false }.ConnectionString
             : $"Data Source={Path.Combine(directory, "outbox.sqlite")};Pooling=False";
+        if (postgreSql && !string.IsNullOrWhiteSpace(OutboxProviders.PostgreSqlTemplate))
+        {
+            await CopyDatabaseAsync(OutboxProviders.PostgreSqlTemplate, database);
+        }
+
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>(StringComparer.Ordinal)
             {
@@ -71,6 +78,19 @@ public sealed class OutboxTestHost : IAsyncDisposable
         await host.Services.InitializeDatabaseAsync();
         host.Tenant = await host.AddTenantAsync("Outbox");
         return host;
+    }
+
+    // Applying every migration to every test database takes far longer than the test itself: copy a migrated one.
+    // Identifiers cannot be parameters: both names come from the test run, not from a user.
+    [SuppressMessage("Security", "CA2100:Review SQL queries for security vulnerabilities", Justification = "Database names of the test run.")]
+    private static async Task CopyDatabaseAsync(string template, string database)
+    {
+        var builder = new NpgsqlConnectionStringBuilder(OutboxProviders.PostgreSqlServer) { Pooling = false };
+        await using var connection = new NpgsqlConnection(builder.ConnectionString);
+        await connection.OpenAsync();
+        await using var command = connection.CreateCommand();
+        command.CommandText = $"CREATE DATABASE \"{database}\" TEMPLATE \"{template}\"";
+        _ = await command.ExecuteNonQueryAsync();
     }
 
     public async Task<Guid> AddTenantAsync(string name)

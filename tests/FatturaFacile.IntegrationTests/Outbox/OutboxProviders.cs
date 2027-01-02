@@ -16,6 +16,9 @@ public static class OutboxProviders
 
     public const string PostgreSqlVariable = "FATTURAFACILE_TEST_POSTGRESQL";
 
+    /// <summary>The variable that names a database of the server with every migration applied, which a test database copies.</summary>
+    public const string PostgreSqlTemplateVariable = "FATTURAFACILE_TEST_POSTGRESQL_TEMPLATE";
+
     public static TheoryData<string> All
     {
         get
@@ -31,4 +34,6 @@ public static class OutboxProviders
     }
 
     public static string? PostgreSqlServer => Environment.GetEnvironmentVariable(PostgreSqlVariable);
+
+    public static string? PostgreSqlTemplate => Environment.GetEnvironmentVariable(PostgreSqlTemplateVariable);
 }

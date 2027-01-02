@@ -270,12 +270,29 @@ jobs:
       - name: Restore Dependencies
         run: dotnet restore src/FatturaFacile.Api/FatturaFacile.Api.csproj
 
+      # Every migration carries the whole model, and `dotnet ef` keeps the models of all the migrations of one run in memory:
+      # applied in a single run they starve the runner. Each run applies the next few, up to and including its target.
       - name: Apply the migrations
         run: |
+          set -euo pipefail
           dotnet tool restore
-          dotnet ef database update --project src/FatturaFacile.Migrations.PostgreSql --startup-project src/FatturaFacile.Api \
-            -- --Persistence:Provider=PostgreSql \
-            "--Persistence:ConnectionString=Host=localhost;Database=fatturafacile;Username=postgres;Password=ci"
+          dotnet build src/FatturaFacile.Api
+          ids=()
+          for designer in src/FatturaFacile.Migrations.PostgreSql/Migrations/*.Designer.cs; do
+            ids+=("$(basename "$designer" .Designer.cs)")
+          done
+          batch=6
+          for (( first = 0; first < ${#ids[@]}; first += batch )); do
+            last=$(( first + batch < ${#ids[@]} ? first + batch - 1 : ${#ids[@]} - 1 ))
+            echo "::group::Migrations up to ${ids[$last]}"
+            dotnet ef database update "${ids[$last]}" --no-build \
+              --project src/FatturaFacile.Migrations.PostgreSql --startup-project src/FatturaFacile.Api \
+              -- --Persistence:Provider=PostgreSql \
+              "--Persistence:ConnectionString=Host=localhost;Database=fatturafacile;Username=postgres;Password=ci"
+            echo "::endgroup::"
+          done
+          # A clean copy of the migrated database, which the outbox tests clone instead of migrating one database each
+          docker exec postgres createdb --username postgres --template fatturafacile migrated
 
       # Migrations alone never run the seeders: start the API the way a server does, on the migrated database and on an
       # empty one it creates itself, so a value that PostgreSQL rejects fails here and not during a deploy.
@@ -285,11 +302,12 @@ jobs:
           bash .github/scripts/boot-api.sh fatturafacile Migrate
           bash .github/scripts/boot-api.sh ensured EnsureCreated
 
-      # The outbox claims and deduplicates through the database: its tests also run on the real server, each on a database
-      # of its own, one class at a time because every migration locks all the tables.
+      # The outbox claims and deduplicates through the database: its tests also run on the real server, each on its own copy
+      # of the migrated database, one class at a time.
       - name: Run the outbox tests on PostgreSQL
         env:
           FATTURAFACILE_TEST_POSTGRESQL: Host=localhost;Database=postgres;Username=postgres;Password=ci
+          FATTURAFACILE_TEST_POSTGRESQL_TEMPLATE: migrated
         run: |
           dotnet test tests/FatturaFacile.IntegrationTests -c Release -p:RunAnalyzers=false -p:CollectCoverage=false \
             --filter "FullyQualifiedName~FatturaFacile.IntegrationTests.Outbox." --logger "trx;LogFileName=test-results.trx" \
