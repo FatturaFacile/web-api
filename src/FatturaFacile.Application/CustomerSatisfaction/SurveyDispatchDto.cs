@@ -64,4 +64,7 @@ public sealed record SurveyDispatchDto
 
     /// <summary>Gets the creation time.</summary>
     public DateTime? CreatedAt { get; init; }
+
+    /// <summary>Gets the answer; filled when one invitation is read.</summary>
+    public SurveyResponseDto? Response { get; init; }
 }

@@ -13,7 +13,13 @@ namespace FatturaFacile.Application.CustomerSatisfaction;
 /// </summary>
 /// <param name="dispatches">The invitations.</param>
 /// <param name="views">The views.</param>
-public sealed class GetSurveyDispatchQueryHandler(IRepository<SurveyDispatch> dispatches, SurveyViews views)
+/// <param name="responses">The answers.</param>
+/// <param name="answerViews">The views of the answers.</param>
+public sealed class GetSurveyDispatchQueryHandler(
+    IRepository<SurveyDispatch> dispatches,
+    SurveyViews views,
+    IRepository<SurveyResponse> responses,
+    SurveyAnswerViews answerViews)
     : IRequestHandler<GetSurveyDispatchQuery, SurveyDispatchDto>
 {
     /// <inheritdoc/>
@@ -26,6 +32,10 @@ public sealed class GetSurveyDispatchQueryHandler(IRepository<SurveyDispatch> di
     private async Task<SurveyDispatchDto> HandleCoreAsync(GetSurveyDispatchQuery request, CancellationToken cancellationToken)
     {
         var row = await dispatches.GetByIdAsync(request.Id, cancellationToken).ConfigureAwait(false) ?? throw SurveyErrors.DispatchNotFound();
-        return (await views.DispatchesAsync([row], cancellationToken).ConfigureAwait(false))[0];
+        var view = (await views.DispatchesAsync([row], cancellationToken).ConfigureAwait(false))[0];
+        var answers = await responses.ListAsync(r => r.SurveyDispatchId == row.Id, cancellationToken).ConfigureAwait(false);
+        return answers.Count == 0
+            ? view
+            : view with { Response = (await answerViews.ResponsesAsync(answers, cancellationToken).ConfigureAwait(false))[0] };
     }
 }

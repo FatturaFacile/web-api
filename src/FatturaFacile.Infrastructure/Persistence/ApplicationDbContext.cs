@@ -2172,6 +2172,12 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the survey opt-outs.</summary>
     public DbSet<Domain.CustomerSatisfaction.SurveyOptOut> SurveyOptOuts => Set<Domain.CustomerSatisfaction.SurveyOptOut>();
 
+    /// <summary>Gets the survey answers.</summary>
+    public DbSet<Domain.CustomerSatisfaction.SurveyResponse> SurveyResponses => Set<Domain.CustomerSatisfaction.SurveyResponse>();
+
+    /// <summary>Gets the recovery cases of detractors.</summary>
+    public DbSet<Domain.CustomerSatisfaction.DetractorRecoveryCase> DetractorRecoveryCases => Set<Domain.CustomerSatisfaction.DetractorRecoveryCase>();
+
     /// <inheritdoc/>
     protected override void OnModelCreating(ModelBuilder builder)
     {

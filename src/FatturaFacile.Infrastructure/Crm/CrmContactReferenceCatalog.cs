@@ -34,6 +34,8 @@ public static class CrmContactReferenceCatalog
         // Customer satisfaction: the fatigue cooldown and the opt-out follow the surviving customer.
         Move((Domain.CustomerSatisfaction.SurveyDispatch e) => e.CustomerId),
         Move((Domain.CustomerSatisfaction.SurveyOptOut e) => e.CustomerId),
+        Move((Domain.CustomerSatisfaction.SurveyResponse e) => e.CustomerId),
+        Move((Domain.CustomerSatisfaction.DetractorRecoveryCase e) => e.CustomerId),
         Keep((Domain.MasterData.DuplicateCandidate e) => e.ExistingPartnerId),
         Keep((Domain.MasterData.DuplicateCandidate e) => e.OtherPartnerId),
         Keep((Domain.MasterData.PartnerMergeAudit e) => e.SurvivorPartnerId),

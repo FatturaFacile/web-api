@@ -56,6 +56,40 @@ public static class SurveyPayload
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 
+    /// <summary>Reads a status change.</summary>
+    /// <param name="id">The case.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<TransitionRecoveryCaseCommand> TransitionAsync(
+        Guid id,
+        JsonElement body,
+        IValidator<TransitionRecoveryCaseCommand> validator,
+        CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new TransitionRecoveryCaseCommand(
+            id,
+            reader.ReadString(body, "status").Value,
+            reader.ReadString(body, "root_cause_code").Value,
+            reader.ReadString(body, "resolution_summary").Value);
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the owners of a case.</summary>
+    /// <param name="id">The case.</param>
+    /// <param name="body">The body.</param>
+    /// <returns>The command.</returns>
+    public static AssignRecoveryCaseCommand Assign(Guid id, JsonElement body)
+    {
+        var reader = new JsonFieldReader();
+        return new AssignRecoveryCaseCommand(
+            id,
+            reader.ReadGuid(body, "assigned_account_manager_id").Value,
+            reader.ReadGuid(body, "assigned_support_lead_id").Value);
+    }
+
     /// <summary>Reads a reported event.</summary>
     /// <param name="body">The body.</param>
     /// <param name="validator">The validator.</param>

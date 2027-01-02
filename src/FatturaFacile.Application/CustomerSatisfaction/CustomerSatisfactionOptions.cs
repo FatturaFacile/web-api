@@ -20,4 +20,13 @@ public sealed class CustomerSatisfactionOptions
 
     /// <summary>Gets or sets the invitations one run sends per company.</summary>
     public int BatchSize { get; set; } = 200;
+
+    /// <summary>Gets or sets the days a link stays valid after it was sent.</summary>
+    public int LinkExpiryDays { get; set; } = 30;
+
+    /// <summary>Gets or sets the largest voice note in kilobytes.</summary>
+    public int VoiceMaxKb { get; set; } = 10240;
+
+    /// <summary>Gets or sets the directory of the voice notes; App_Data/customer-satisfaction when empty.</summary>
+    public string? VoiceDirectory { get; set; }
 }

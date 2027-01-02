@@ -4,7 +4,9 @@
 
 using System.Net;
 using System.Text.Json;
+using FatturaFacile.Domain.CustomerSatisfaction;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -115,6 +117,137 @@ public sealed class CustomerSatisfactionTests(ApiFactory factory) : IClassFixtur
 
         using var unknown = await client.PostJsonAsync($"{Root}/triggers", new { @event = "ticket_closed", customer_id = Guid.NewGuid() });
         Assert.Equal(HttpStatusCode.UnprocessableEntity, unknown.StatusCode);
+    }
+
+    /// <summary>A link records one score, takes a comment and a voice note, and a detractor opens a case that is worked to its end.</summary>
+    /// <returns>A task.</returns>
+    [Fact]
+    public async Task PublicLink_RecordsTheAnswerAndOpensTheRecovery()
+    {
+        var (world, token, client) = await InviteAsync("CsatRecovery");
+        using var owner = client;
+        using var anonymous = factory.CreateHttpsClient(handleCookies: false);
+        var survey = $"/api/v1/public/surveys/{token}";
+
+        var page = await DataAsync(anonymous, survey);
+        Assert.False(page.GetProperty("answered").GetBoolean());
+        Assert.Equal(10, page.GetProperty("scale").GetProperty("max").GetInt32());
+
+        using var early = await SendFeedbackAsync(anonymous, survey, "Too soon", voice: null);
+        Assert.Equal(HttpStatusCode.Conflict, early.StatusCode);
+        using var outside = await anonymous.PostJsonAsync($"{survey}/respond", new { score = 11 });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, outside.StatusCode);
+
+        using var scored = await anonymous.PostJsonAsync($"{survey}/respond", new { score = 2 });
+        var answer = (await scored.ReadJsonExpectingAsync(HttpStatusCode.Created)).GetProperty("data");
+        Assert.Equal("detractor", answer.GetProperty("normalized_band").GetString());
+        using var again = await anonymous.PostJsonAsync($"{survey}/whatsapp-reply", new { score = 10 });
+        Assert.Equal(2, (await again.ReadJsonExpectingAsync(HttpStatusCode.OK)).GetProperty("data").GetProperty("score").GetInt32());
+
+        using var empty = await SendFeedbackAsync(anonymous, survey, comment: null, voice: null);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, empty.StatusCode);
+        using var commented = await SendFeedbackAsync(anonymous, survey, "Delivery was slow and the price wrong", voice: [1, 2, 3]);
+        var comment = (await commented.ReadJsonExpectingAsync(HttpStatusCode.OK)).GetProperty("data");
+        Assert.Equal("negative", comment.GetProperty("sentiment_label").GetString());
+        Assert.True(comment.GetProperty("has_voice").GetBoolean());
+
+        var answerId = answer.GetProperty("id").GetGuid();
+        using var audio = await owner.GetAtAsync($"{Root}/responses/{answerId}/voice");
+        Assert.Equal(HttpStatusCode.OK, audio.StatusCode);
+        Assert.Equal(3, (await audio.Content.ReadAsByteArrayAsync()).Length);
+        Assert.Equal(1, (await DataAsync(owner, $"{Root}/responses?is_detractor=true&q=slow&survey_type=nps")).GetArrayLength());
+        Assert.Equal("Surveyed SA", (await DataAsync(owner, $"{Root}/responses/{answerId}")).GetProperty("customer_name").GetString());
+
+        var recovery = (await DataAsync(owner, $"{Root}/recovery-cases?open_only=true"))[0];
+        var caseId = recovery.GetProperty("id").GetGuid();
+        Assert.Equal("urgent", recovery.GetProperty("priority").GetString());
+        Assert.Equal("open", recovery.GetProperty("status").GetString());
+        Assert.NotEqual(JsonValueKind.Null, recovery.GetProperty("crm_task_id").ValueKind);
+
+        using var unexplained = await owner.PostJsonAsync($"{Root}/recovery-cases/{caseId}/transition", new { status = "resolved" });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, unexplained.StatusCode);
+        using var stranger = await owner.PutJsonAsync($"{Root}/recovery-cases/{caseId}/assign", new { assigned_account_manager_id = Guid.NewGuid() });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, stranger.StatusCode);
+        var member = (await DataAsync(owner, $"{Root}/lookups")).GetProperty("members")[0].GetProperty("id").GetGuid();
+        using var assigned = await owner.PutJsonAsync($"{Root}/recovery-cases/{caseId}/assign", new { assigned_account_manager_id = member });
+        Assert.Equal(member, (await assigned.ReadJsonExpectingAsync(HttpStatusCode.OK)).GetProperty("data").GetProperty("assigned_account_manager_id").GetGuid());
+
+        using var resolved = await owner.PostJsonAsync(
+            $"{Root}/recovery-cases/{caseId}/transition",
+            new { status = "resolved", root_cause_code = "delivery", resolution_summary = "Called and credited." });
+        var done = (await resolved.ReadJsonExpectingAsync(HttpStatusCode.OK)).GetProperty("data");
+        Assert.NotEqual(JsonValueKind.Null, done.GetProperty("first_contacted_at").ValueKind);
+        Assert.False(done.GetProperty("sla_breached").GetBoolean());
+        using var backwards = await owner.PostJsonAsync($"{Root}/recovery-cases/{caseId}/transition", new { status = "open" });
+        Assert.Equal(HttpStatusCode.Conflict, backwards.StatusCode);
+        Assert.Equal("resolved", (await DataAsync(owner, $"{Root}/recovery-cases/{caseId}")).GetProperty("status").GetString());
+        var dispatch = (await DataAsync(owner, $"{Root}/dispatches?dispatch_status=responded"))[0].GetProperty("id").GetGuid();
+        Assert.Equal(2, (await DataAsync(owner, $"{Root}/dispatches/{dispatch}")).GetProperty("response").GetProperty("score").GetInt32());
+        Assert.NotEqual(Guid.Empty, world.Tenant);
+    }
+
+    /// <summary>The links of an e-mail record the score or stop the surveys, and unknown or old links are refused.</summary>
+    /// <returns>A task.</returns>
+    [Fact]
+    public async Task PublicLink_ClickOptOutAndExpiry()
+    {
+        var (world, token, client) = await InviteAsync("CsatLinks");
+        using var owner = client;
+        using var anonymous = factory.CreateHttpsClient(handleCookies: false);
+        var survey = $"/api/v1/public/surveys/{token}";
+
+        using var unknown = await anonymous.GetAtAsync("/api/v1/public/surveys/unknown");
+        Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
+        using var optOut = await anonymous.PostJsonAsync($"{survey}/opt-out", new { });
+        _ = await optOut.ReadJsonExpectingAsync(HttpStatusCode.OK);
+        using var optOutAgain = await anonymous.GetAtAsync($"{survey}/opt-out");
+        _ = await optOutAgain.ReadJsonExpectingAsync(HttpStatusCode.OK);
+
+        _ = await factory.InGlobalScopeAsync(ctx => ctx.Set<SurveyDispatch>().IgnoreQueryFilters()
+            .Where(d => d.TenantId == world.Tenant)
+            .ExecuteUpdateAsync(u => u.SetProperty(d => d.SentAt, DateTime.UtcNow.AddDays(-40))));
+        using var expired = await anonymous.GetAtAsync(survey);
+        Assert.Equal(HttpStatusCode.Gone, expired.StatusCode);
+    }
+
+    private static async Task<HttpResponseMessage> SendFeedbackAsync(HttpClient client, string survey, string? comment, byte[]? voice)
+    {
+        using var form = new MultipartFormDataContent();
+        using var text = new StringContent(comment ?? string.Empty);
+        using var audio = new ByteArrayContent(voice ?? []);
+        form.Add(text, "comment_text");
+        if (voice is not null)
+        {
+            audio.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("audio/webm");
+            form.Add(audio, "voice", "voice-note.webm");
+        }
+
+        return await client.PostAsync(new Uri($"{survey}/feedback", UriKind.Relative), form);
+    }
+
+    private async Task<(CatalogWorld World, string Token, HttpClient Owner)> InviteAsync(string name)
+    {
+        var world = await factory.SeedCrmWorldAsync(name);
+        var customer = await factory.AddContactAsync(world.Tenant, "Surveyed SA", configure: c => c.SetChannels("surveyed@client.test", phone: null));
+        var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        using var rule = await client.PostJsonAsync($"{Root}/templates", new
+        {
+            code = "NPS-PUBLIC",
+            name = "Public NPS",
+            survey_type = "nps",
+            trigger_event = "ticket_closed",
+            channels = new[] { "email" },
+            allow_voice_comment = true,
+        });
+        Assert.Equal(HttpStatusCode.Created, rule.StatusCode);
+        _ = await TriggerAsync(client, customer, Guid.NewGuid());
+        using var processed = await client.PostJsonAsync($"{Root}/dispatches/process", new { });
+        _ = await processed.ReadJsonExpectingAsync(HttpStatusCode.OK);
+        var token = await factory.InGlobalScopeAsync(ctx => ctx.Set<SurveyDispatch>().IgnoreQueryFilters()
+            .Where(d => d.TenantId == world.Tenant)
+            .Select(d => d.DispatchToken)
+            .SingleAsync());
+        return (world, token, client);
     }
 
     private static async Task<JsonElement> TriggerAsync(HttpClient client, Guid customer, Guid source)
