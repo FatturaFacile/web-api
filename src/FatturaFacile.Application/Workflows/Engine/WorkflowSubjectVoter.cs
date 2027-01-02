@@ -35,7 +35,9 @@ public sealed class WorkflowSubjectVoter(
         var found = await instances
             .ListAsync(i => i.ApprovableType == subjectType && i.ApprovableId == documentId && i.Status == WorkflowInstanceStatuses.Pending, cancellationToken)
             .ConfigureAwait(false);
-        return found.Count > 0 ? found[0] : null;
+
+        // Lists are untracked: callers close and stamp the instance, so the row is read again to be saved with them.
+        return found.Count > 0 ? await instances.GetByIdAsync(found[0].Id, cancellationToken).ConfigureAwait(false) : null;
     }
 
     /// <summary>Tells whether an instance still waits for a decision.</summary>
