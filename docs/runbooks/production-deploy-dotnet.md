@@ -66,7 +66,7 @@ Verify that `legacy_postgres.dump` and `legacy_app_storage.tar.gz` are non-empty
 
 The `.NET 11` API uses separate EF Core migration sets per provider:
 - **PostgreSQL (production/CI):** `src/FatturaFacile.Migrations.PostgreSql/Migrations/`
-- **SQLite (local dev/tests):** `src/FatturaFacile.Infrastructure/Persistence/Migrations/`
+- **SQLite (local dev/tests):** `src/FatturaFacile.Migrations.Sqlite/Migrations/`
 
 Production sets `Persistence__Initialization=Migrate` (`appsettings.Production.json` and `.env`). Never use `EnsureCreated` or destructive reset modes in production.
 
