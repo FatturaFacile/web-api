@@ -5,6 +5,9 @@
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Messaging;
 using FatturaFacile.Application.Procurement.PurchaseOrders;
+using FatturaFacile.Domain.Exceptions;
+using FatturaFacile.Domain.Purchases;
+using FatturaFacile.Domain.Repositories;
 using MediatR;
 
 namespace FatturaFacile.Application.SupplierCatalogs;
@@ -16,15 +19,22 @@ namespace FatturaFacile.Application.SupplierCatalogs;
 /// <param name="sender">Sends the purchase order commands.</param>
 /// <param name="tenants">The active company.</param>
 /// <param name="clock">The clock.</param>
+/// <param name="purchaseOrders">The purchase orders, to record where their rate comes from.</param>
+/// <param name="unitOfWork">The unit of work.</param>
 public sealed class CreateComparisonOrdersCommandHandler(
     ComparisonRepositories data,
     CatalogPromoter promoter,
     CatalogSuppliers suppliers,
     ISender sender,
     ITenantProvider tenants,
-    IDateTimeProvider clock) : IRequestHandler<CreateComparisonOrdersCommand, ComparisonOrdersDto>
+    IDateTimeProvider clock,
+    IRepository<PurchaseOrder> purchaseOrders,
+    IUnitOfWork unitOfWork) : IRequestHandler<CreateComparisonOrdersCommand, ComparisonOrdersDto>
 {
     private const int DefaultLeadTimeDays = 7;
+
+    // Recorded on the order as Laravel does; the purchase order requests do not accept it as a typed source.
+    private const string RateTableSource = "exchange_rates";
 
     /// <inheritdoc/>
     public Task<ComparisonOrdersDto> Handle(CreateComparisonOrdersCommand request, CancellationToken cancellationToken)
@@ -91,14 +101,23 @@ public sealed class CreateComparisonOrdersCommandHandler(
                     Currency = new Optional<string?>(group.Key.Currency),
                     ExchangeRate = new Optional<decimal?>(rate),
                     ExchangeRateDate = new Optional<DateOnly?>(date),
-                    ExchangeRateSource = new Optional<string?>("exchange_rates"),
                     Notes = new Optional<string?>(input.Notes),
                     Lines = new Optional<IReadOnlyList<PurchaseOrderLineInput>?>(lines),
                 }),
                 cancellationToken).ConfigureAwait(false);
+            await RecordRateSourceAsync(order.Id, cancellationToken).ConfigureAwait(false);
             orders.Add(new ComparisonOrderDto(order.Id, order.PoNumber, group.Key.SupplierId, names.GetValueOrDefault(group.Key.SupplierId), group.Key.Currency, lines.Count, productIds));
         }
 
         return new ComparisonOrdersDto(orders);
+    }
+
+    private async Task RecordRateSourceAsync(Guid orderId, CancellationToken cancellationToken)
+    {
+        var created = await purchaseOrders.GetByIdAsync(orderId, cancellationToken).ConfigureAwait(false)
+            ?? throw EntityNotFoundException.For(nameof(PurchaseOrder), orderId);
+        created.SetExchange(created.ExchangeRate, created.ExchangeRateDate, RateTableSource);
+        purchaseOrders.Update(created);
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 }
