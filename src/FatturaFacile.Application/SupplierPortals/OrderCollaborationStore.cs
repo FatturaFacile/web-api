@@ -66,6 +66,13 @@ public sealed record OrderCollaborationStore(
         return HeldAsync(lines, cancellationToken);
     }
 
+    /// <summary>Whether the order has a proposal waiting for the buyer.</summary>
+    /// <param name="orderId">The order.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>True when one is open.</returns>
+    public Task<bool> HasOpenProposalAsync(Guid orderId, CancellationToken cancellationToken) =>
+        Proposals.AnyAsync(p => p.PurchaseOrderId == orderId && p.Status == OrderCollaborationRules.Pending, cancellationToken);
+
     private async Task<IReadOnlyList<PurchaseOrderLine>> HeldAsync(IReadOnlyList<PurchaseOrderLine> lines, CancellationToken cancellationToken)
     {
         var tracked = new List<PurchaseOrderLine>(lines.Count);
@@ -76,11 +83,4 @@ public sealed record OrderCollaborationStore(
 
         return tracked;
     }
-
-    /// <summary>Whether the order has a proposal waiting for the buyer.</summary>
-    /// <param name="orderId">The order.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>True when one is open.</returns>
-    public Task<bool> HasOpenProposalAsync(Guid orderId, CancellationToken cancellationToken) =>
-        Proposals.AnyAsync(p => p.PurchaseOrderId == orderId && p.Status == OrderCollaborationRules.Pending, cancellationToken);
 }

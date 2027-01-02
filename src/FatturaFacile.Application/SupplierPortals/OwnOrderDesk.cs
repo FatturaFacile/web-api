@@ -79,6 +79,8 @@ public sealed class OwnOrderDesk(SupplierPortalSessions sessions, OrderCollabora
     /// Whether a shipping notice must state an expiry date: the item is tracked by lot or serial and has a shelf life. A
     /// line without a stock item (a service, a purchase not kept in stock) requires none.
     /// </summary>
+    /// <param name="item">The stock item the line delivers.</param>
+    /// <returns>Whether the expiry date is required.</returns>
     private static bool ExpiryRequired(StockItem? item)
     {
         var requirements = TrackingRequirements.Of(item);
