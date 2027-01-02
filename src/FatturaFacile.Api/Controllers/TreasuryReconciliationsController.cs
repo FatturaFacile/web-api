@@ -35,6 +35,23 @@ public sealed class TreasuryReconciliationsController(ISender mediator, Resource
     /// <summary>The module that guards the endpoints.</summary>
     public const string Module = TreasuryMovementsController.Module;
 
+    /// <summary>
+    /// Reconciles the open lines of every imported statement against the open invoices and the reconciliation rules.
+    /// Send an "Idempotency-Key" header to make retries safe.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>200 with the number of lines looked at and reconciled.</returns>
+    [HttpPost("reconciliation/auto-match", Name = "treasury.reconciliation.auto-match")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<BankAutoMatchDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> AutoMatch(CancellationToken cancellationToken)
+    {
+        var outcome = await mediator.Send(new AutoMatchBankLinesCommand(), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("treasury.messages.auto_match_completed", "Reconciliation complete", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(outcome, message));
+    }
+
     /// <summary>Lists the bank reconciliations, the latest period first.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A page of reconciliations, or the distinct values of a column.</returns>

@@ -31,6 +31,18 @@ namespace FatturaFacile.Api.Controllers;
 [RequireTenantContext]
 public sealed class DashboardController(ISender mediator, ResourceMessages messages) : ControllerBase
 {
+    /// <summary>Reads the headline figures of the company: revenue, receivables and number of invoices.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>200 with the figures.</returns>
+    [HttpGet("kpi-summary", Name = "dashboard.kpi-summary")]
+    [ProducesResponseType<ApiResponse<KpiSummaryDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> KpiSummary(CancellationToken cancellationToken)
+    {
+        var summary = await mediator.Send(new GetKpiSummaryQuery(), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("dashboard.messages.kpi_summary_retrieved", "Dashboard KPI summary retrieved", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(summary, message));
+    }
+
     /// <summary>Lists the widgets that can be placed on the dashboard.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The catalogue with the settings of every widget.</returns>

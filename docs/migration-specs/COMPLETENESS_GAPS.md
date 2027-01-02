@@ -113,7 +113,7 @@ comparison (1 Jan 2027). Some may exist under another path: check before porting
 - `GET /api/v1/accounting/chart-of-accounts` (app-v1-core)
 - `GET /api/v1/accounting/ledger-entries` (app-v1-core)
 - `GET /api/v1/accounting/vat-settlements` (app-v1-core)
-- `PUT /api/v1/admin/tenants/{id}/document-quota` (app-v1-core)
+- `PUT /api/v1/admin/tenants/{id}/document-quota` (app-v1-core) - done (screen/API route fixes)
 - `POST /api/v1/appointments` (app-v1-core)
 - `GET /api/v1/appointments/calendar` (app-v1-core)
 - `POST /api/v1/attachments` (app-v1-core)
@@ -130,7 +130,7 @@ comparison (1 Jan 2027). Some may exist under another path: check before porting
 
 - `GET /api/v1/construction/sites` (app-v1-core)
 - `GET /api/v1/dashboard/cash-flow-forecast` (app-v1-core)
-- `GET /api/v1/dashboard/kpi-summary` (app-v1-core)
+- `GET /api/v1/dashboard/kpi-summary` (app-v1-core) - done (screen/API route fixes)
 - `GET /api/v1/dashboard/tax-deadlines` (app-v1-core)
 - `POST /api/v1/expenses` (app-v1-core)
 - `GET /api/v1/expenses/export` (app-v1-core)
@@ -142,11 +142,11 @@ comparison (1 Jan 2027). Some may exist under another path: check before porting
 - `POST /api/v1/field-service/work-orders/{id}/sign` (app-v1-core)
 - `POST /api/v1/field-service/work-orders/{id}/signature` (app-v1-core)
 - `GET /api/v1/health/ready` (app-v1-core)
-- `GET /api/v1/hr/frontalieri` (app-v1-core)
+- `GET /api/v1/hr/frontalieri` (app-v1-core) - done (screen/API route fixes)
 
 ## GAP-09: `app-v1-core` 3/4
 
-- `GET /api/v1/hr/withholding-taxes` (app-v1-core)
+- `GET /api/v1/hr/withholding-taxes` (app-v1-core) - done (screen/API route fixes)
 - `GET /api/v1/inventory/delivery-notes` (app-v1-core)
 - `GET /api/v1/inventory/products` (app-v1-core)
 - `GET /api/v1/inventory/stock-levels` (app-v1-core)
@@ -164,7 +164,7 @@ comparison (1 Jan 2027). Some may exist under another path: check before porting
 
 ## GAP-10: `app-v1-core` 4/4
 
-- `GET /api/v1/sdi/invoices/{id}/notifications` (app-v1-core)
+- `GET /api/v1/sdi/invoices/{id}/notifications` (app-v1-core) - done (served as `GET /api/v1/sales/invoices/{id}/sdi-logs`)
 - `POST /api/v1/sdi/invoices/{id}/send` (app-v1-core)
 - `POST /api/v1/service-reports` (app-v1-core)
 - `POST /api/v1/subscriptions` (app-v1-core)
@@ -173,7 +173,7 @@ comparison (1 Jan 2027). Some may exist under another path: check before porting
 - `GET /api/v1/time-attendance/entries` (app-v1-core)
 - `GET /api/v1/time-attendance/monthly-report` (app-v1-core)
 - `POST /api/v1/translations` (app-v1-core)
-- `GET /api/v1/treasury/transactions` (app-v1-core)
+- `GET /api/v1/treasury/transactions` (app-v1-core) - done (served as `GET /api/v1/banking/reconciliation/transactions`)
 - `GET /api/v1/user/preferences` (app-v1-core)
 
 ## GAP-11: `customs` 1/1
