@@ -175,6 +175,11 @@ public sealed class SupplierContractLine : BaseEnterpriseEntity, ITenantEntity
         PriceValidTo = priceValidTo;
     }
 
+    /// <summary>Corrects the released quantity when a call-off order changes.</summary>
+    /// <param name="delta">The difference, negative to give quantity back.</param>
+    public void AdjustRelease(decimal delta) =>
+        ReleasedQuantity = Math.Max(0m, decimal.Round(ReleasedQuantity + delta, Scale, MidpointRounding.AwayFromZero));
+
     /// <summary>
     /// Releases a quantity to a call-off order.
     /// </summary>

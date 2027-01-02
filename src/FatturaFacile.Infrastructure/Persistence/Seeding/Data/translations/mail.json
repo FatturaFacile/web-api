@@ -59,7 +59,13 @@
         "mail.supplier_bank_rejected_subject": "Modifica delle coordinate bancarie rifiutata da :company",
         "mail.supplier_bank_rejected_body": "Ciao :name,\n\nla modifica richiesta verso il conto :iban è stata rifiutata. Il conto registrato resta invariato.\n:link",
         "mail.vendor_rating_downgraded_subject": "Valutazione fornitore in calo: :supplier",
-        "mail.vendor_rating_downgraded_body": "Buongiorno :name,\n\nla valutazione di :supplier è passata da :previous a :tier (punteggio :score).\n:link"
+        "mail.vendor_rating_downgraded_body": "Buongiorno :name,\n\nla valutazione di :supplier è passata da :previous a :tier (punteggio :score).\n:link",
+        "mail.order_proposal_submitted_subject": "Ordine :order: modifiche proposte da :supplier",
+        "mail.order_proposal_submitted_body": "Buongiorno :name,\n\n:supplier propone modifiche all'ordine :order.\n:link",
+        "mail.order_proposal_approved_subject": "Modifiche all'ordine :order accettate",
+        "mail.order_proposal_approved_body": "Buongiorno :name,\n\nle modifiche proposte per l'ordine :order sono state accettate.\n:link",
+        "mail.order_proposal_rejected_subject": "Modifiche all'ordine :order non accettate",
+        "mail.order_proposal_rejected_body": "Buongiorno :name,\n\nle modifiche proposte per l'ordine :order non sono state accettate: :reason\n:link"
     },
     "de-CH": {
         "mail.invitation_subject": "Einladung zu Fattura Facile",
@@ -121,7 +127,13 @@
         "mail.supplier_bank_rejected_subject": "Änderung der Bankverbindung von :company abgelehnt",
         "mail.supplier_bank_rejected_body": "Hallo :name,\n\ndie beantragte Änderung auf das Konto :iban wurde abgelehnt. Das hinterlegte Konto bleibt unverändert.\n:link",
         "mail.vendor_rating_downgraded_subject": "Lieferantenbewertung gesunken: :supplier",
-        "mail.vendor_rating_downgraded_body": "Guten Tag :name,\n\ndie Bewertung von :supplier ist von :previous auf :tier gefallen (Punktzahl :score).\n:link"
+        "mail.vendor_rating_downgraded_body": "Guten Tag :name,\n\ndie Bewertung von :supplier ist von :previous auf :tier gefallen (Punktzahl :score).\n:link",
+        "mail.order_proposal_submitted_subject": "Bestellung :order: Änderungsvorschlag von :supplier",
+        "mail.order_proposal_submitted_body": "Guten Tag :name,\n\n:supplier schlägt Änderungen an der Bestellung :order vor.\n:link",
+        "mail.order_proposal_approved_subject": "Änderungen an Bestellung :order angenommen",
+        "mail.order_proposal_approved_body": "Guten Tag :name,\n\nIhre Änderungen an der Bestellung :order wurden angenommen.\n:link",
+        "mail.order_proposal_rejected_subject": "Änderungen an Bestellung :order nicht angenommen",
+        "mail.order_proposal_rejected_body": "Guten Tag :name,\n\nIhre Änderungen an der Bestellung :order wurden nicht angenommen: :reason\n:link"
     },
     "fr-CH": {
         "mail.invitation_subject": "Vous êtes invité sur Fattura Facile",
@@ -183,7 +195,13 @@
         "mail.supplier_bank_rejected_subject": "Changement de coordonnées bancaires refusé par :company",
         "mail.supplier_bank_rejected_body": "Bonjour :name,\n\nle changement demandé vers le compte :iban a été refusé. Le compte enregistré reste inchangé.\n:link",
         "mail.vendor_rating_downgraded_subject": "Évaluation fournisseur en baisse : :supplier",
-        "mail.vendor_rating_downgraded_body": "Bonjour :name,\n\nl'évaluation de :supplier est passée de :previous à :tier (score :score).\n:link"
+        "mail.vendor_rating_downgraded_body": "Bonjour :name,\n\nl'évaluation de :supplier est passée de :previous à :tier (score :score).\n:link",
+        "mail.order_proposal_submitted_subject": "Commande :order : modifications proposées par :supplier",
+        "mail.order_proposal_submitted_body": "Bonjour :name,\n\n:supplier propose des modifications à la commande :order.\n:link",
+        "mail.order_proposal_approved_subject": "Modifications de la commande :order acceptées",
+        "mail.order_proposal_approved_body": "Bonjour :name,\n\nvos modifications de la commande :order ont été acceptées.\n:link",
+        "mail.order_proposal_rejected_subject": "Modifications de la commande :order refusées",
+        "mail.order_proposal_rejected_body": "Bonjour :name,\n\nvos modifications de la commande :order ont été refusées : :reason\n:link"
     },
     "en": {
         "mail.invitation_subject": "You are invited to Fattura Facile",
@@ -245,7 +263,13 @@
         "mail.supplier_bank_rejected_subject": "Change of your bank details refused by :company",
         "mail.supplier_bank_rejected_body": "Hello :name,\n\nthe requested change to the account :iban was refused. The account on file stays as it was.\n:link",
         "mail.vendor_rating_downgraded_subject": "Vendor rating dropped: :supplier",
-        "mail.vendor_rating_downgraded_body": "Hello :name,\n\nthe vendor rating of :supplier changed from :previous to :tier (score :score).\n:link"
+        "mail.vendor_rating_downgraded_body": "Hello :name,\n\nthe vendor rating of :supplier changed from :previous to :tier (score :score).\n:link",
+        "mail.order_proposal_submitted_subject": "Order :order: changes proposed by :supplier",
+        "mail.order_proposal_submitted_body": "Hello :name,\n\n:supplier proposes changes to order :order.\n:link",
+        "mail.order_proposal_approved_subject": "Your changes to order :order were accepted",
+        "mail.order_proposal_approved_body": "Hello :name,\n\nyour changes to order :order were accepted.\n:link",
+        "mail.order_proposal_rejected_subject": "Your changes to order :order were not accepted",
+        "mail.order_proposal_rejected_body": "Hello :name,\n\nyour changes to order :order were not accepted: :reason\n:link"
     },
     "it-IT": {
         "mail.invitation_subject": "Sei stato invitato su Fattura Facile",
@@ -307,6 +331,12 @@
         "mail.supplier_bank_rejected_subject": "Modifica delle coordinate bancarie rifiutata da :company",
         "mail.supplier_bank_rejected_body": "Ciao :name,\n\nla modifica richiesta verso il conto :iban è stata rifiutata. Il conto registrato resta invariato.\n:link",
         "mail.vendor_rating_downgraded_subject": "Valutazione fornitore in calo: :supplier",
-        "mail.vendor_rating_downgraded_body": "Buongiorno :name,\n\nla valutazione di :supplier è passata da :previous a :tier (punteggio :score).\n:link"
+        "mail.vendor_rating_downgraded_body": "Buongiorno :name,\n\nla valutazione di :supplier è passata da :previous a :tier (punteggio :score).\n:link",
+        "mail.order_proposal_submitted_subject": "Ordine :order: modifiche proposte da :supplier",
+        "mail.order_proposal_submitted_body": "Buongiorno :name,\n\n:supplier propone modifiche all'ordine :order.\n:link",
+        "mail.order_proposal_approved_subject": "Modifiche all'ordine :order accettate",
+        "mail.order_proposal_approved_body": "Buongiorno :name,\n\nle modifiche proposte per l'ordine :order sono state accettate.\n:link",
+        "mail.order_proposal_rejected_subject": "Modifiche all'ordine :order non accettate",
+        "mail.order_proposal_rejected_body": "Buongiorno :name,\n\nle modifiche proposte per l'ordine :order non sono state accettate: :reason\n:link"
     }
 }

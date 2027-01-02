@@ -41,6 +41,11 @@ public static class SupplierPortalRegistration
         _ = services.AddScoped<VendorRatingHints>();
         _ = services.AddScoped<SupplierRfqRecords>();
         _ = services.AddScoped<OwnRfqDesk>();
+        _ = services.AddScoped<OrderCollaborationStore>();
+        _ = services.AddScoped<ChangeProposalReader>();
+        _ = services.AddScoped<OrderProposalAnnouncer>();
+        _ = services.AddScoped<OwnOrderDesk>();
+        _ = services.AddScoped<PurchaseOrderAmendment>();
         return services;
     }
 }
