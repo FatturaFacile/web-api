@@ -43,7 +43,7 @@ public sealed class SupplierFormReadersTests
     {
         var form = new ImportForm
         {
-            File = File("a.csv", 2),
+            File = Upload("a.csv", 2),
             Options = /*lang=json,strict*/ """{ "delimiter": ";" }""",
             Mapping = /*lang=json,strict*/ """{ "columns": { "sku": "A" } }""",
         };
@@ -62,7 +62,7 @@ public sealed class SupplierFormReadersTests
     {
         var item = Guid.NewGuid();
 
-        var full = await new OriginDocumentForm { ItemIds = [item], File = File("c.pdf", 3) }.ToInputAsync(CancellationToken.None);
+        var full = await new OriginDocumentForm { ItemIds = [item], File = Upload("c.pdf", 3) }.ToInputAsync(CancellationToken.None);
         var empty = await new OriginDocumentForm { ItemIds = [] }.ToInputAsync(CancellationToken.None);
         var bare = await new OriginDocumentForm().ToInputAsync(CancellationToken.None);
 
@@ -76,8 +76,8 @@ public sealed class SupplierFormReadersTests
     [Fact]
     public async Task OrderAttachment_ReadsOnlyAFileWithinTheLimit()
     {
-        var sent = await OrderAttachmentForm.ToCommandAsync(Guid.NewGuid(), new OrderAttachmentForm { Kind = "k", File = File("a.pdf", 2) }, CancellationToken.None);
-        var empty = await OrderAttachmentForm.ToCommandAsync(Guid.NewGuid(), new OrderAttachmentForm { File = File("b.pdf", 0) }, CancellationToken.None);
+        var sent = await OrderAttachmentForm.ToCommandAsync(Guid.NewGuid(), new OrderAttachmentForm { Kind = "k", File = Upload("a.pdf", 2) }, CancellationToken.None);
+        var empty = await OrderAttachmentForm.ToCommandAsync(Guid.NewGuid(), new OrderAttachmentForm { File = Upload("b.pdf", 0) }, CancellationToken.None);
         var none = await OrderAttachmentForm.ToCommandAsync(Guid.NewGuid(), form: null, CancellationToken.None);
 
         Assert.Equal(("k", "a.pdf", 2), (sent.Kind, sent.FileName, sent.Content.Length));
@@ -90,13 +90,13 @@ public sealed class SupplierFormReadersTests
     {
         var requirement = Guid.NewGuid();
 
-        var sent = await SupplierDocumentForm.ReadAsync(new SupplierDocumentForm { RequirementId = requirement, File = File("a.pdf", 2) }, CancellationToken.None);
+        var sent = await SupplierDocumentForm.ReadAsync(new SupplierDocumentForm { RequirementId = requirement, File = Upload("a.pdf", 2) }, CancellationToken.None);
         var none = await SupplierDocumentForm.ReadAsync(form: null, CancellationToken.None);
 
         Assert.Equal((requirement, "a.pdf", 2), (sent.RequirementId, sent.FileName, sent.File.Length));
         Assert.Equal((Guid.Empty, null, 0), (none.RequirementId, none.FileName, none.File.Length));
         _ = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            SupplierDocumentForm.ReadAsync(new SupplierDocumentForm { File = File("big.pdf", SupplierDocumentIntake.MaxBytes + 1) }, CancellationToken.None));
+            SupplierDocumentForm.ReadAsync(new SupplierDocumentForm { File = Upload("big.pdf", SupplierDocumentIntake.MaxBytes + 1) }, CancellationToken.None));
     }
 
     [Fact]
@@ -104,16 +104,16 @@ public sealed class SupplierFormReadersTests
     {
         var id = Guid.NewGuid();
 
-        var sent = await SelfBillingAcceptanceForm.ReadAsync(id, new SelfBillingAcceptanceForm { Reference = "r", Document = File("a.pdf", 2) }, CancellationToken.None);
-        var empty = await SelfBillingAcceptanceForm.ReadAsync(id, new SelfBillingAcceptanceForm { Document = File("a.pdf", 0) }, CancellationToken.None);
+        var sent = await SelfBillingAcceptanceForm.ReadAsync(id, new SelfBillingAcceptanceForm { Reference = "r", Document = Upload("a.pdf", 2) }, CancellationToken.None);
+        var empty = await SelfBillingAcceptanceForm.ReadAsync(id, new SelfBillingAcceptanceForm { Document = Upload("a.pdf", 0) }, CancellationToken.None);
         var none = await SelfBillingAcceptanceForm.ReadAsync(id, form: null, CancellationToken.None);
 
         Assert.Equal((id, "r", 2), (sent.Id, sent.Reference, sent.Document.Length));
         Assert.Equal(0, empty.Document.Length);
         Assert.Equal(0, none.Document.Length);
         _ = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            SelfBillingAcceptanceForm.ReadAsync(id, new SelfBillingAcceptanceForm { Document = File("big.pdf", SupplierDocumentIntake.MaxBytes + 1) }, CancellationToken.None));
+            SelfBillingAcceptanceForm.ReadAsync(id, new SelfBillingAcceptanceForm { Document = Upload("big.pdf", SupplierDocumentIntake.MaxBytes + 1) }, CancellationToken.None));
     }
 
-    private static FormFile File(string name, int length) => new(new MemoryStream(new byte[length]), 0, length, "file", name);
+    private static FormFile Upload(string name, int length) => new(new MemoryStream(new byte[length]), 0, length, "file", name);
 }
