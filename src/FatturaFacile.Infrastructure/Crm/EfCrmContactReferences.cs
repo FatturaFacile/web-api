@@ -4,6 +4,7 @@
 
 using System.Data.Common;
 using System.Diagnostics.CodeAnalysis;
+using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Crm.Merges;
 using FatturaFacile.Domain.Communication;
 using FatturaFacile.Domain.Crm;
@@ -19,7 +20,8 @@ namespace FatturaFacile.Infrastructure.Crm;
 /// contact. The statements run in the transaction of the caller.
 /// </summary>
 /// <param name="context">The database context.</param>
-public sealed class EfCrmContactReferences(ApplicationDbContext context) : ICrmContactReferences
+/// <param name="clock">The clock.</param>
+public sealed class EfCrmContactReferences(ApplicationDbContext context, IDateTimeProvider clock) : ICrmContactReferences
 {
     /// <inheritdoc/>
     [SuppressMessage("Design", "MA0054:Embed the caught exception as innerException", Justification = "The provider message would reach the caller; the code says what happened.")]
@@ -33,6 +35,7 @@ public sealed class EfCrmContactReferences(ApplicationDbContext context) : ICrmC
         {
             await KeepOneDefaultAsync(tenant, fromContactId, toContactId, cancellationToken).ConfigureAwait(false);
             await KeepOptOutsAsync(tenant, fromContactId, toContactId, cancellationToken).ConfigureAwait(false);
+            await KeepOneEnrollmentAsync(tenant, fromContactId, toContactId, cancellationToken).ConfigureAwait(false);
             foreach (var reference in CrmContactReferenceCatalog.All)
             {
                 var type = context.Model.FindEntityType(reference.Entity)!;
@@ -82,6 +85,26 @@ public sealed class EfCrmContactReferences(ApplicationDbContext context) : ICrmC
         _ = await persons
             .Where(p => p.ContactId == from && p.IsPrimary && persons.Any(o => o.ContactId == to && o.IsPrimary))
             .ExecuteUpdateAsync(s => s.SetProperty(p => p.IsPrimary, secondary), cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    private async Task KeepOneEnrollmentAsync(Guid tenant, Guid from, Guid to, CancellationToken cancellationToken)
+    {
+        // Two active enrolments in one sequence would write to the same person twice: the merged contact's one ends here.
+        const string exited = CrmEnrollmentStatuses.Exited;
+        const string reason = "contact_merged";
+        DateTime? nextRun = null;
+        DateTime? finishedAt = clock.UtcNow;
+        var enrollments = context.Set<CrmAutomationEnrollment>().Where(e => e.TenantId == tenant);
+        _ = await enrollments
+            .Where(e => e.ContactId == from && e.Status == CrmEnrollmentStatuses.Active
+                && enrollments.Any(o => o.ContactId == to && o.Status == CrmEnrollmentStatuses.Active && o.SequenceId == e.SequenceId))
+            .ExecuteUpdateAsync(
+                s => s.SetProperty(e => e.Status, exited)
+                    .SetProperty(e => e.ExitReason, reason)
+                    .SetProperty(e => e.NextRunAt, nextRun)
+                    .SetProperty(e => e.FinishedAt, finishedAt),
+                cancellationToken)
             .ConfigureAwait(false);
     }
 

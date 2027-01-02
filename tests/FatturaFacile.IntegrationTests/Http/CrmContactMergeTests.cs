@@ -24,6 +24,7 @@ public sealed class CrmContactMergeTests(ApiFactory factory) : IClassFixture<Api
         "CrmContactMerge.MergedContactId",
         "CrmDealRegistration.PartnerId",
         "CrmMdfFund.PartnerId",
+        "CrmQuoteConfiguration.PartnerId",
         "PurchaseReturn.SupplierId",
         "SupplierCatalog.SupplierId",
         "SupplierContract.SupplierId",

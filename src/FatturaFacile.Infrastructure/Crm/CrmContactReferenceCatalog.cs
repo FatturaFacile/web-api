@@ -20,6 +20,7 @@ public static class CrmContactReferenceCatalog
         Move((Domain.Crm.ContactAddress e) => e.ContactId),
         Move((Domain.Crm.ContactPerson e) => e.ContactId),
         Move((Domain.Crm.CrmAccount e) => e.ContactId),
+        Move((Domain.Crm.CrmAutomationEnrollment e) => e.ContactId),
         MoveIfFree(
             (Domain.Crm.CrmCampaignMember e) => e.ContactId,
             (all, to) => e => !all.Any(o => o.ContactId == to && o.CampaignId == e.CampaignId && o.DeletedAt == null)),
