@@ -85,16 +85,10 @@ public sealed class SaveSurveyTemplateCommandValidator : AbstractValidator<SaveS
     private static bool ValidQuestions(KeyValuePair<string, Dictionary<string, string>> band)
     {
         var known = FollowUpBands.Contains(band.Key, StringComparer.Ordinal);
-        return known && band.Value?.Values.All(v => v is not null && v.Length <= 500) == true;
+        return known && band.Value?.Values.All(v => v?.Length <= 500) == true;
     }
 
-    private static bool ValidDimensions(SurveyDimensions? dimensions)
-    {
-        if (dimensions is null)
-        {
-            return true;
-        }
-
-        return Short(dimensions.DepartmentCode, 60) && Short(dimensions.ProductLineCode, 60) && Short(dimensions.BranchCode, 60);
-    }
+    private static bool ValidDimensions(SurveyDimensions? dimensions) =>
+        dimensions is null
+        || (Short(dimensions.DepartmentCode, 60) && Short(dimensions.ProductLineCode, 60) && Short(dimensions.BranchCode, 60));
 }
