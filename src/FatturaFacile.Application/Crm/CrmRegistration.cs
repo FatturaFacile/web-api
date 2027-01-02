@@ -4,7 +4,9 @@
 
 using FatturaFacile.Application.Crm.Accounts;
 using FatturaFacile.Application.Crm.Activities;
+using FatturaFacile.Application.Crm.Campaigns;
 using FatturaFacile.Application.Crm.Common;
+using FatturaFacile.Application.Crm.Consents;
 using FatturaFacile.Application.Crm.Contacts;
 using FatturaFacile.Application.Crm.Fiscal;
 using FatturaFacile.Application.Crm.Forecasting;
@@ -12,7 +14,9 @@ using FatturaFacile.Application.Crm.Insights;
 using FatturaFacile.Application.Crm.Intake;
 using FatturaFacile.Application.Crm.Leads;
 using FatturaFacile.Application.Crm.Opportunities;
+using FatturaFacile.Application.Crm.Partners;
 using FatturaFacile.Application.Crm.Pipelines;
+using FatturaFacile.Application.Crm.Segments;
 using FatturaFacile.Application.Workflows.Engine;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -34,6 +38,10 @@ public static class CrmRegistration
     {
         ArgumentNullException.ThrowIfNull(services);
         _ = services.AddScoped<CrmReferences>();
+        _ = services.AddScoped<CrmCampaignAudience>();
+        _ = services.AddScoped<CrmSegmentEvaluator>();
+        _ = services.AddScoped<CrmConsentService>();
+        _ = services.AddScoped<CrmPartnerProgram>();
         _ = services.AddScoped<CrmPipelineSetup>();
         _ = services.AddScoped<CrmAccountPresenter>();
         _ = services.AddScoped<CrmPartyResolver>();

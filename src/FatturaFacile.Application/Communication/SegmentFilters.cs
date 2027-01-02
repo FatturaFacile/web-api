@@ -68,7 +68,16 @@ public static class SegmentFilters
     {
         ArgumentNullException.ThrowIfNull(contact);
         ArgumentNullException.ThrowIfNull(filter);
-        var actual = Fields[filter.Field!](contact);
+        return Matches(Fields[filter.Field!](contact), filter);
+    }
+
+    /// <summary>Compares a value with a filter: numbers as numbers, everything else as text.</summary>
+    /// <param name="actual">The value of the record.</param>
+    /// <param name="filter">The filter.</param>
+    /// <returns><see langword="true"/> when the value passes.</returns>
+    public static bool Matches(object? actual, SegmentFilter filter)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
         var text = actual switch
         {
             null => null,
@@ -86,11 +95,16 @@ public static class SegmentFilters
             "contains" => text.Contains(expected!, StringComparison.OrdinalIgnoreCase),
             "starts_with" => text.StartsWith(expected!, StringComparison.OrdinalIgnoreCase),
             "in" => Choices(filter.Value).Contains(text, StringComparer.Ordinal),
-            "gte" => string.CompareOrdinal(text, expected) >= 0,
-            "lte" => string.CompareOrdinal(text, expected) <= 0,
+            "gte" => Compare(actual, text, expected!) >= 0,
+            "lte" => Compare(actual, text, expected!) <= 0,
             _ => false,
         };
     }
+
+    private static int Compare(object? actual, string text, string expected) =>
+        actual is int or decimal && decimal.TryParse(expected, NumberStyles.Number, CultureInfo.InvariantCulture, out var number)
+            ? Convert.ToDecimal(actual, CultureInfo.InvariantCulture).CompareTo(number)
+            : string.CompareOrdinal(text, expected);
 
     private static string? Text(JsonElement value) =>
         value.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null or JsonValueKind.Array or JsonValueKind.Object ? null : value.ToString();

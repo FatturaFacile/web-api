@@ -21,6 +21,7 @@ namespace FatturaFacile.Application.Crm.Opportunities;
 /// <param name="presenter">The presenter.</param>
 /// <param name="realtime">The realtime.</param>
 /// <param name="clock">The clock.</param>
+/// <param name="campaigns">The campaigns.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class CreateCrmOpportunityCommandHandler(
     IRepository<CrmPipelineStage> stages,
@@ -31,6 +32,7 @@ public sealed class CreateCrmOpportunityCommandHandler(
     CrmOpportunityPresenter presenter,
     IRealtimePublisher realtime,
     IDateTimeProvider clock,
+    IRepository<CrmCampaign> campaigns,
     IUnitOfWork unitOfWork)
     : IRequestHandler<CreateCrmOpportunityCommand, CrmOpportunityDto>
 {
@@ -71,9 +73,8 @@ public sealed class CreateCrmOpportunityCommandHandler(
         await references.EnsureContactAsync(request.ContactId, "contact_id", cancellationToken).ConfigureAwait(false);
         await references.EnsureLeadAsync(request.LeadId, "lead_id", cancellationToken).ConfigureAwait(false);
         await references.EnsureMemberAsync(request.OwnerUserId, "owner_user_id", cancellationToken).ConfigureAwait(false);
-        if (request.CampaignId is not null)
+        if (request.CampaignId is { } campaignId && !await campaigns.AnyAsync(c => c.Id == campaignId, cancellationToken).ConfigureAwait(false))
         {
-            // Campaigns are not available yet, so no campaign identifier can be valid.
             throw CrmReferences.Unknown("campaign_id");
         }
 
@@ -83,6 +84,7 @@ public sealed class CreateCrmOpportunityCommandHandler(
             AccountId = request.AccountId!.Value,
             ContactId = request.ContactId,
             LeadId = request.LeadId,
+            CampaignId = request.CampaignId,
             Name = request.Name!,
             Amount = request.Amount!.Value,
             Currency = (request.Currency ?? "EUR").ToUpperInvariant(),

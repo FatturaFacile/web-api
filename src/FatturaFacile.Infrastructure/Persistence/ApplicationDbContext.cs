@@ -1762,6 +1762,33 @@ public sealed class ApplicationDbContext(
     /// <summary>Gets the CRM segments.</summary>
     public DbSet<CrmSegment> CrmSegments => Set<CrmSegment>();
 
+    /// <summary>Gets the CRM campaigns.</summary>
+    public DbSet<CrmCampaign> CrmCampaigns => Set<CrmCampaign>();
+
+    /// <summary>Gets the CRM campaign members.</summary>
+    public DbSet<CrmCampaignMember> CrmCampaignMembers => Set<CrmCampaignMember>();
+
+    /// <summary>Gets the CRM consent details.</summary>
+    public DbSet<CrmConsentRecord> CrmConsentRecords => Set<CrmConsentRecord>();
+
+    /// <summary>Gets the CRM contact merges.</summary>
+    public DbSet<CrmContactMerge> CrmContactMerges => Set<CrmContactMerge>();
+
+    /// <summary>Gets the CRM partner tiers.</summary>
+    public DbSet<CrmPartnerTier> CrmPartnerTiers => Set<CrmPartnerTier>();
+
+    /// <summary>Gets the CRM partners.</summary>
+    public DbSet<CrmPartner> CrmPartners => Set<CrmPartner>();
+
+    /// <summary>Gets the CRM deal registrations.</summary>
+    public DbSet<CrmDealRegistration> CrmDealRegistrations => Set<CrmDealRegistration>();
+
+    /// <summary>Gets the CRM market development funds.</summary>
+    public DbSet<CrmMdfFund> CrmMdfFunds => Set<CrmMdfFund>();
+
+    /// <summary>Gets the CRM fund claims.</summary>
+    public DbSet<CrmMdfClaim> CrmMdfClaims => Set<CrmMdfClaim>();
+
     /// <summary>Gets the crm accounts set.</summary>
     public DbSet<CrmAccount> CrmAccounts => Set<CrmAccount>();
 

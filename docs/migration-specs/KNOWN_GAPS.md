@@ -340,9 +340,13 @@ Every mailer of the platform sends through the server of the `Mail` configuratio
 
 ## CRM (GAP-01..GAP-06, partial)
 
-Pipelines and stages, accounts, leads, opportunities, activities and loss reasons, then lead sources, capture webhooks, scoring, routing, duplicates, settings, the pipeline, conversion and activity reports, forecasts, sales quotas, territories, customer 360 and timeline, and the activity reminder job are ported. Still open:
+Pipelines and stages, accounts, leads, opportunities, activities and loss reasons, then lead sources, capture webhooks, scoring, routing, duplicates, settings, the pipeline, conversion and activity reports, forecasts, sales quotas, territories, customer 360 and timeline, the activity reminder job, campaigns, segments, the consent register, contact merges, partner tiers, partners, deal registrations and market development funds are ported. Still open:
 
-- Not built yet: campaigns (a non-null `campaign_id` is rejected until they exist), automation sequences, partners, MDF and deal registrations, CPQ (pricing rules, quote configurations, discount thresholds), consents, contact merges, segments.
+- Not built yet: automation sequences and enrollments, and CPQ (pricing rules, quote configurations, discount thresholds).
+- Campaign types have no route, and a campaign cannot be changed or deleted: Laravel has neither and no screen asks for them.
+- CRM consents are entries of the privacy consent ledger, so every module that sends messages honours them. The communication module still evaluates a `leads` segment over contacts of type lead, not over CRM leads.
+- A campaign is sent inside the request, one member at a time; without a mail server the answer is 503.
+- A contact merge moves master data and open records and retains evidence (issued invoices and delivery notes, posted accounting and VAT, e-invoicing, payment files and mandates, signed, sent, audit and privacy records) on the merged identifier, as listed in `CrmContactReferenceCatalog`; rows of companies outside the user's scope are retained too. Child contacts keep their parent link. The Laravel `ContactsMerged` domain event is not published (the ledger entry is written).
 - The Laravel audit ledger entries of accounts and opportunities are not written; the lead actions are recorded.
 - The account health does not count the SLA breaches of the customer's tickets in the risk score; open and overdue receivables stay 0, the Laravel default of the request.
 - Customer 360: field work orders carry no customer in the migrated field service model, so interventions stay 0; tickets have no SLA or resolution time, so `sla_breach_rate` is 0 and `mttr` is null; recurring contracts have no included hours, so they read `"0.00"` and never `exhausted`.
@@ -350,5 +354,5 @@ Pipelines and stages, accounts, leads, opportunities, activities and loss reason
 - The web-to-lead address answers with `id`, `status`, `score` and `rating` only, not the whole lead, because the caller is outside the company.
 - The approval of a large deal starts only when a published workflow definition has the Laravel code (for example `HIGH_VALUE_OPPORTUNITY_APPROVAL`) and the subject `opportunity`; none is seeded.
 - Disqualifying a lead no longer requires a reason, because the screen contract makes it optional.
-- The lead model of the frontend `core/models/crm.model.ts` still types `estimated_budget`, `estimated_revenue` and `company_size` as strings; the API and the newer lead screen use numbers. A `campaign_id` on a new lead or opportunity is refused until campaigns exist.
+- The lead model of the frontend `core/models/crm.model.ts` still types `company_size` as a string; the API sends a number.
 
