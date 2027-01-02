@@ -612,6 +612,14 @@ public sealed class PurchaseOrder(Guid supplierId, string orderNumber, DateOnly 
         return ReminderCount;
     }
 
+    /// <summary>Moves the delivery day after the buyer accepted the dates a supplier proposed.</summary>
+    /// <param name="latest">The latest delivery day of the lines.</param>
+    public void Reschedule(DateOnly latest)
+    {
+        PromisedDeliveryDate = latest;
+        DeliveryDueDate = latest;
+    }
+
     /// <summary>
     /// Records the confirmation of the supplier that reached the order: its number, the moment and the promised delivery
     /// day, which becomes the delivery date MRP and the reminders read.
