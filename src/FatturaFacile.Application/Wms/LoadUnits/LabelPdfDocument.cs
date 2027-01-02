@@ -27,30 +27,47 @@ public static class LabelPdfDocument
     public static byte[] Write(string content)
     {
         ArgumentNullException.ThrowIfNull(content);
-        string[] objects =
+        return WritePages([content]);
+    }
+
+    /// <summary>
+    /// Writes one label page per content stream.
+    /// </summary>
+    /// <param name="pages">The content streams; at least one.</param>
+    /// <returns>The PDF bytes.</returns>
+    public static byte[] WritePages(IReadOnlyList<string> pages)
+    {
+        ArgumentNullException.ThrowIfNull(pages);
+        // Objects 1 to 3 are the catalog, the page tree and the font; every page adds the page and its content stream.
+        var kids = string.Join(' ', Enumerable.Range(0, pages.Count).Select(i => string.Create(CultureInfo.InvariantCulture, $"{4 + (2 * i)} 0 R")));
+        List<string> objects =
         [
             "<< /Type /Catalog /Pages 2 0 R >>",
-            "<< /Type /Pages /Kids [4 0 R] /Count 1 >>",
+            string.Create(CultureInfo.InvariantCulture, $"<< /Type /Pages /Kids [{kids}] /Count {pages.Count} >>"),
             "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
-            string.Create(CultureInfo.InvariantCulture, $"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {PageWidth} {PageHeight}] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>"),
-            string.Create(CultureInfo.InvariantCulture, $"<< /Length {content.Length} >>\nstream\n{content}\nendstream"),
         ];
+        for (var page = 0; page < pages.Count; page++)
+        {
+            objects.Add(string.Create(CultureInfo.InvariantCulture, $"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {PageWidth} {PageHeight}] /Resources << /Font << /F1 3 0 R >> >> /Contents {5 + (2 * page)} 0 R >>"));
+            objects.Add(string.Create(CultureInfo.InvariantCulture, $"<< /Length {pages[page].Length} >>\nstream\n{pages[page]}\nendstream"));
+        }
+
         var pdf = new StringBuilder("%PDF-1.4\n");
-        var offsets = new List<int>(objects.Length);
-        for (var index = 0; index < objects.Length; index++)
+        var offsets = new List<int>(objects.Count);
+        for (var index = 0; index < objects.Count; index++)
         {
             offsets.Add(pdf.Length);
             _ = pdf.Append(CultureInfo.InvariantCulture, $"{index + 1} 0 obj\n{objects[index]}\nendobj\n");
         }
 
         var xref = pdf.Length;
-        _ = pdf.Append(CultureInfo.InvariantCulture, $"xref\n0 {objects.Length + 1}\n0000000000 65535 f \n");
+        _ = pdf.Append(CultureInfo.InvariantCulture, $"xref\n0 {objects.Count + 1}\n0000000000 65535 f \n");
         foreach (var offset in offsets)
         {
             _ = pdf.Append(CultureInfo.InvariantCulture, $"{offset:0000000000} 00000 n \n");
         }
 
-        _ = pdf.Append(CultureInfo.InvariantCulture, $"trailer\n<< /Size {objects.Length + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n");
+        _ = pdf.Append(CultureInfo.InvariantCulture, $"trailer\n<< /Size {objects.Count + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n");
         return Encoding.Latin1.GetBytes(pdf.ToString());
     }
 

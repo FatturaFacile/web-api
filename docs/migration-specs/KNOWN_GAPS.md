@@ -322,9 +322,20 @@ Done (17 routes): vendor rating dashboard, scorecard, history, recalculation, we
 
 Done (17 routes): the supplier's purchase orders, workspace, confirmation, change proposals and shared files; the buyer's proposal queue, approval, rejection and shared files. Open:
 
-- Shipping notices are not served yet (slices 10-12), so the workspace answers `can_create_asn: false` and its lines carry the lot and expiry flags but no quantity on notices or shippable quantity (the screen falls back to the open quantity). The shipping notice screens of the supplier and of the staff still have no API, and neither have the self-billing screens.
+- The shipping notices came with slice 10; the self-billing screens still have no API.
 - `attachments/share` of Laravel shared a file already attached to the order; the .NET platform keeps no generic purchase order attachments, so the buyer uploads the file.
 - A proposal raises no domain event; the purchasing user and the supplier are mailed, and without `Mail:Host` the notice is only logged.
+- The unit and HTTP tests of this change are written and compiled, but have not been run. The migrations have not been applied to a database.
+
+## T2-258 supplier-portal (slice 10 of 12)
+
+Done (16 routes): the supplier's shipping notices (list, draft, edit, submit, cancel, packing list, SSCC labels), the staff and warehouse side (list, detail, lookup, receiving data, start receiving, link receipt, packing list, SSCC labels), the automatic follow-up of goods receipts, the quantities on the order workspace and the notices in the WMS inbound queue. Open:
+
+- Self-billing (agreements, runs, sources and the supplier's documents) is not ported (slices 11-12), and neither is the supplier dashboard the portal home reads (`asns_in_transit` among its figures).
+- A notice names no warehouse, so the WMS inbound queue lists every notice on its way whatever warehouse is chosen.
+- Only the last goods receipt booked on a notice is remembered, so linking an earlier one a second time by hand is not refused while quantities are still missing.
+- The submission raises no domain event; the buyer and the warehouse are mailed (no in-app notification), and without `Mail:Host` it is only logged.
+- SSCC labels carry the SSCC barcode with the shipment data as text; the PDF layout is not the Laravel template.
 - The unit and HTTP tests of this change are written and compiled, but have not been run. The migrations have not been applied to a database.
 
 ## Installation mail server (SMTP)

@@ -65,7 +65,9 @@
         "mail.order_proposal_approved_subject": "Modifiche all'ordine :order accettate",
         "mail.order_proposal_approved_body": "Buongiorno :name,\n\nle modifiche proposte per l'ordine :order sono state accettate.\n:link",
         "mail.order_proposal_rejected_subject": "Modifiche all'ordine :order non accettate",
-        "mail.order_proposal_rejected_body": "Buongiorno :name,\n\nle modifiche proposte per l'ordine :order non sono state accettate: :reason\n:link"
+        "mail.order_proposal_rejected_body": "Buongiorno :name,\n\nle modifiche proposte per l'ordine :order non sono state accettate: :reason\n:link",
+        "mail.asn_submitted_subject": "Spedizione :asn annunciata da :supplier",
+        "mail.asn_submitted_body": "Buongiorno :name,\n\n:supplier annuncia la spedizione :asn per l'ordine :order (documento di trasporto :ddt, arrivo previsto :date).\n:link"
     },
     "de-CH": {
         "mail.invitation_subject": "Einladung zu Fattura Facile",
@@ -133,7 +135,9 @@
         "mail.order_proposal_approved_subject": "Änderungen an Bestellung :order angenommen",
         "mail.order_proposal_approved_body": "Guten Tag :name,\n\nIhre Änderungen an der Bestellung :order wurden angenommen.\n:link",
         "mail.order_proposal_rejected_subject": "Änderungen an Bestellung :order nicht angenommen",
-        "mail.order_proposal_rejected_body": "Guten Tag :name,\n\nIhre Änderungen an der Bestellung :order wurden nicht angenommen: :reason\n:link"
+        "mail.order_proposal_rejected_body": "Guten Tag :name,\n\nIhre Änderungen an der Bestellung :order wurden nicht angenommen: :reason\n:link",
+        "mail.asn_submitted_subject": "Lieferung :asn von :supplier angekündigt",
+        "mail.asn_submitted_body": "Guten Tag :name,\n\n:supplier kündigt die Lieferung :asn zur Bestellung :order an (Lieferschein :ddt, erwartet am :date).\n:link"
     },
     "fr-CH": {
         "mail.invitation_subject": "Vous êtes invité sur Fattura Facile",
@@ -201,7 +205,9 @@
         "mail.order_proposal_approved_subject": "Modifications de la commande :order acceptées",
         "mail.order_proposal_approved_body": "Bonjour :name,\n\nvos modifications de la commande :order ont été acceptées.\n:link",
         "mail.order_proposal_rejected_subject": "Modifications de la commande :order refusées",
-        "mail.order_proposal_rejected_body": "Bonjour :name,\n\nvos modifications de la commande :order ont été refusées : :reason\n:link"
+        "mail.order_proposal_rejected_body": "Bonjour :name,\n\nvos modifications de la commande :order ont été refusées : :reason\n:link",
+        "mail.asn_submitted_subject": "Expédition :asn annoncée par :supplier",
+        "mail.asn_submitted_body": "Bonjour :name,\n\n:supplier annonce l'expédition :asn pour la commande :order (bon de livraison :ddt, arrivée prévue le :date).\n:link"
     },
     "en": {
         "mail.invitation_subject": "You are invited to Fattura Facile",
@@ -269,7 +275,9 @@
         "mail.order_proposal_approved_subject": "Your changes to order :order were accepted",
         "mail.order_proposal_approved_body": "Hello :name,\n\nyour changes to order :order were accepted.\n:link",
         "mail.order_proposal_rejected_subject": "Your changes to order :order were not accepted",
-        "mail.order_proposal_rejected_body": "Hello :name,\n\nyour changes to order :order were not accepted: :reason\n:link"
+        "mail.order_proposal_rejected_body": "Hello :name,\n\nyour changes to order :order were not accepted: :reason\n:link",
+        "mail.asn_submitted_subject": "Shipment :asn announced by :supplier",
+        "mail.asn_submitted_body": "Hello :name,\n\n:supplier announced the shipment :asn for order :order (delivery note :ddt, expected :date).\n:link"
     },
     "it-IT": {
         "mail.invitation_subject": "Sei stato invitato su Fattura Facile",
@@ -337,6 +345,8 @@
         "mail.order_proposal_approved_subject": "Modifiche all'ordine :order accettate",
         "mail.order_proposal_approved_body": "Buongiorno :name,\n\nle modifiche proposte per l'ordine :order sono state accettate.\n:link",
         "mail.order_proposal_rejected_subject": "Modifiche all'ordine :order non accettate",
-        "mail.order_proposal_rejected_body": "Buongiorno :name,\n\nle modifiche proposte per l'ordine :order non sono state accettate: :reason\n:link"
+        "mail.order_proposal_rejected_body": "Buongiorno :name,\n\nle modifiche proposte per l'ordine :order non sono state accettate: :reason\n:link",
+        "mail.asn_submitted_subject": "Spedizione :asn annunciata da :supplier",
+        "mail.asn_submitted_body": "Buongiorno :name,\n\n:supplier annuncia la spedizione :asn per l'ordine :order (documento di trasporto :ddt, arrivo previsto :date).\n:link"
     }
 }
