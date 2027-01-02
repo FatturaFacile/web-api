@@ -36,7 +36,8 @@ internal static class IntercompanyTestSupport
             return tenant.Id;
         });
         await factory.UseAccountingCurrencyAsync(member, "EUR");
-        _ = await factory.SeedPostingLedgerAsync(member);
+        // Reversals, credit notes and their mirrors are dated today: the ledger is open up to the current year.
+        _ = await factory.SeedPostingLedgerAsync(member, 2026, DateTime.UtcNow.Year);
 
         var client = await factory.CreateBearerClientAsync(catalog.OwnerEmail);
         var group = await client.CreateConsolidationGroupAsync("Group " + label);

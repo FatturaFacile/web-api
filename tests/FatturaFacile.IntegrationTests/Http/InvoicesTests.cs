@@ -570,7 +570,8 @@ public sealed class InvoicesTests(ApiFactory factory) : IClassFixture<ApiFactory
         var invoice = (await response.ReadJsonAsync()).GetProperty("data");
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        Assert.Equal("INV-2026-0001", invoice.GetProperty("invoice_number").GetString());
+        // The invoice is dated today: it takes the first number of the current year.
+        Assert.Equal(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"INV-{DateTime.UtcNow.Year}-0001"), invoice.GetProperty("invoice_number").GetString());
         Assert.Equal(("standard", "posted", proforma.Id(), "CHF", "CH", true, "Pro"), (invoice.GetProperty("invoice_type").GetString(), invoice.GetProperty("status").GetString(), invoice.GetProperty("proforma_id").GetString(), invoice.GetProperty("currency").GetString(), invoice.GetProperty("jurisdiction").GetString(), invoice.GetProperty("reverse_charge").GetBoolean(), invoice.GetProperty("notes").GetString()));
         var line = Assert.Single(invoice.GetProperty("items").EnumerateArray());
         Assert.Equal(("Service", "3.0000", "10.00", "27.00"), (line.GetProperty("description").GetString(), line.GetProperty("quantity").GetString(), line.GetProperty("discount_percentage").GetString(), line.GetProperty("line_total").GetString()));
