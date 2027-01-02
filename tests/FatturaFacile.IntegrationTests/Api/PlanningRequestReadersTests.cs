@@ -16,7 +16,7 @@ namespace FatturaFacile.IntegrationTests.Api;
 
 public sealed class PlanningRequestReadersTests
 {
-    private static readonly Guid Id = Guid.Parse("11111111-2222-3333-4444-555555555555");
+    private static readonly Guid Id = Guid.NewGuid();
 
     [Theory]
     [InlineData("Planning", "planned")]
@@ -71,13 +71,7 @@ public sealed class PlanningRequestReadersTests
     [Fact]
     public async Task GeoPriceList_ReadsTheZonesTheTiersAndTheOverrides()
     {
-        var body = Json($$"""
-            {
-              "region_canton_or_branch_list": { "countries": [" CH ", 5], "cantons": null },
-              "transport_zone_weight_tiers": [ { "up_to_kg": 10, "amount": 5 } ],
-              "overrides": [ { "product_id": "{{Id}}", "override_unit_price": 2 } ]
-            }
-            """);
+        var body = Json($$"""{ "region_canton_or_branch_list": { "countries": [" CH ", 5], "cantons": null }, "transport_zone_weight_tiers": [ { "up_to_kg": 10, "amount": 5 } ], "overrides": [ { "product_id": "{{Id}}", "override_unit_price": 2 } ] }""");
 
         var list = await MultiBranchPayload.GeoPriceListAsync(id: null, body, new AcceptAllValidator<SaveGeoPriceListCommand>(), CancellationToken.None);
         var synced = await MultiBranchPayload.GeoOverridesAsync(Id, body, new AcceptAllValidator<SyncGeoPriceOverridesCommand>(), CancellationToken.None);
@@ -91,7 +85,7 @@ public sealed class PlanningRequestReadersTests
     }
 
     [Theory]
-    [InlineData("""{}""", false)]
+    [InlineData("{}", false)]
     [InlineData("""{ "region_canton_or_branch_list": null, "transport_zone_weight_tiers": null, "overrides": null }""", true)]
     [InlineData("""{ "region_canton_or_branch_list": [] }""", true)]
     public async Task GeoPriceList_WithoutZonesReadsNone(string body, bool sent)

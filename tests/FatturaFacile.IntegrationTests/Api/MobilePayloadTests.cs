@@ -32,9 +32,9 @@ public sealed class MobilePayloadTests
 
     [Theory]
     [InlineData("""{ "idempotency_key": "body" }""", "header", "body")]
-    [InlineData("""{}""", "header", "header")]
-    [InlineData("""{}""", " ", null)]
-    [InlineData("""{}""", null, null)]
+    [InlineData("{}", "header", "header")]
+    [InlineData("{}", " ", null)]
+    [InlineData("{}", null, null)]
     public async Task Decide_TakesTheKeyOfTheBodyThenOfTheHeader(string body, string? header, string? expected)
     {
         var command = await MobilePayload.DecideAsync(Guid.NewGuid(), Json(body), header, new AcceptAllValidator<DecideApprovalCommand>(), CancellationToken.None);

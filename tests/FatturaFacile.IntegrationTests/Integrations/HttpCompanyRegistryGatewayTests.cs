@@ -7,6 +7,8 @@ using System.Text;
 using FatturaFacile.Infrastructure.SupplierMaster;
 using Microsoft.Extensions.Options;
 
+#pragma warning disable IDISP014 // Test doubles: the clients wrap a scripted handler that lives as long as the test.
+
 namespace FatturaFacile.IntegrationTests.Integrations;
 
 public sealed class HttpCompanyRegistryGatewayTests
@@ -27,14 +29,7 @@ public sealed class HttpCompanyRegistryGatewayTests
     [Fact]
     public async Task Zefix_ReadsTheCompaniesWithTheirOptionalFields()
     {
-        const string body = /*lang=json,strict*/ """
-            [
-              { "name": "Alfa", "uid": "CHE1", "legalSeat": "Bern", "legalForm": { "shortName": { "de": "AG" } }, "status": "active" },
-              { "name": "Beta", "legalForm": { "shortName": "GmbH" }, "status": "CANCELLED" },
-              { "name": 5, "legalForm": "SA" },
-              { "legalForm": {} }
-            ]
-            """;
+        const string body = /*lang=json,strict*/ """[ { "name": "Alfa", "uid": "CHE1", "legalSeat": "Bern", "legalForm": { "shortName": { "de": "AG" } }, "status": "active" }, { "name": "Beta", "legalForm": { "shortName": "GmbH" }, "status": "CANCELLED" }, { "name": 5, "legalForm": "SA" }, { "legalForm": {} } ]""";
         using var handler = new Stub(HttpStatusCode.OK, body);
         using var client = new HttpClient(handler);
 

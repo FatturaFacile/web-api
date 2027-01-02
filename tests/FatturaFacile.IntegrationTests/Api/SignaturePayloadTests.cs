@@ -16,14 +16,7 @@ public sealed class SignaturePayloadTests
     [Fact]
     public async Task Graphometric_ReadsTheStrokesTheCanvasTheDeviceAndTheIdentity()
     {
-        var command = await Graphometric(Json(/*lang=json,strict*/ """
-            {
-              "strokes": [ { "x": 1, "y": 2, "pressure": 0.5, "t": 10, "stroke": 1, "tilt_x": 3, "tilt_y": 4 }, {} ],
-              "canvas": { "width": 300, "height": 100 },
-              "device": { "name": "pad", "pressure_supported": true },
-              "identity": { "fiscal_code": "ABC", "ahv_number": null }
-            }
-            """));
+        var command = await Graphometric(Json(/*lang=json,strict*/ """{ "strokes": [ { "x": 1, "y": 2, "pressure": 0.5, "t": 10, "stroke": 1, "tilt_x": 3, "tilt_y": 4 }, {} ], "canvas": { "width": 300, "height": 100 }, "device": { "name": "pad", "pressure_supported": true }, "identity": { "fiscal_code": "ABC", "ahv_number": null } }"""));
 
         Assert.Equal(2, command.Strokes!.Count);
         Assert.Equal((1d, 0.5d), (command.Strokes[0].X, command.Strokes[0].Pressure));
@@ -48,16 +41,7 @@ public sealed class SignaturePayloadTests
     public async Task Create_ReadsTheRecipientsTheRemindersAndTheFile()
     {
         var file = new FormFile(new MemoryStream([1, 2, 3]), 0, 3, "file", "contract.pdf");
-        var body = Json(/*lang=json,strict*/ """
-            {
-              "reminder_days": [ 3, "x", 1.5 ],
-              "send": true,
-              "recipients": [
-                { "full_name": "Ada", "identity_metadata": { "fiscal_code": "ABC" }, "signature_box": { "page": 1, "x": 2 } },
-                {}
-              ]
-            }
-            """);
+        var body = Json(/*lang=json,strict*/ """{ "reminder_days": [ 3, "x", 1.5 ], "send": true, "recipients": [ { "full_name": "Ada", "identity_metadata": { "fiscal_code": "ABC" }, "signature_box": { "page": 1, "x": 2 } }, {} ] }""");
 
         var command = await Create(body, file);
 

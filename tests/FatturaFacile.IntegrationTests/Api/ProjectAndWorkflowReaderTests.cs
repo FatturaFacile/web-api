@@ -45,7 +45,7 @@ public sealed class ProjectAndWorkflowReaderTests
     }
 
     [Theory]
-    [InlineData("""{}""", false)]
+    [InlineData("{}", false)]
     [InlineData("""{ "context_snapshot": [] }""", false)]
     [InlineData("""{ "context_snapshot": { "a": 1 } }""", true)]
     [InlineData("""{ "context_snapshot": [ 1 ] }""", true)]

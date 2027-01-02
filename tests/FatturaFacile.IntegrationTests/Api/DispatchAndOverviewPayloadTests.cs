@@ -37,7 +37,7 @@ public sealed class DispatchAndOverviewPayloadTests
     }
 
     [Theory]
-    [InlineData("""{}""", null)]
+    [InlineData("{}", null)]
     [InlineData("""{ "metadata": {} }""", "")]
     [InlineData("""{ "metadata": { "a": 1 } }""", "a")]
     [InlineData("""{ "metadata": [ "x", "y" ] }""", "0,1")]

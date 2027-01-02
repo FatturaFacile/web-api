@@ -12,19 +12,13 @@ namespace FatturaFacile.IntegrationTests.Api;
 
 public sealed class QmcEightDPayloadTests
 {
-    private static readonly Guid Id = Guid.Parse("11111111-2222-3333-4444-555555555555");
+    private static readonly Guid Id = Guid.NewGuid();
 
     [Fact]
     public async Task Discipline_ReadsTheTeamTheActionsAndThePreventionItems()
     {
         var user = Id.ToString("D");
-        var body = Json($$"""
-            {
-              "members": [ { "user_id": "{{user}}", "role": "champion" }, 5 ],
-              "actions": [ { "description": "Block", "responsible_id": "{{user}}", "due_date": "2031-05-06", "done": true }, "x" ],
-              "items": [ { "type": "fmea", "description": "Update", "done": false }, null ]
-            }
-            """);
+        var body = Json($$"""{ "members": [ { "user_id": "{{user}}", "role": "champion" }, 5 ], "actions": [ { "description": "Block", "responsible_id": "{{user}}", "due_date": "2031-05-06", "done": true }, "x" ], "items": [ { "type": "fmea", "description": "Update", "done": false }, null ] }""");
 
         var team = await Discipline(1, body);
         var containment = await Discipline(3, body);
@@ -104,8 +98,8 @@ public sealed class QmcEightDPayloadTests
         Assert.Equal("duplicate", cancelled.Reason.Value);
     }
 
-    private static Task<SaveEightDDisciplineCommand> Discipline(int discipline, JsonElement body) =>
-        QmcEightDPayload.DisciplineAsync(Id, discipline, body, new AcceptAllValidator<SaveEightDDisciplineCommand>(), CancellationToken.None);
+    private static Task<SaveEightDDisciplineCommand> Discipline(int number, JsonElement body) =>
+        QmcEightDPayload.DisciplineAsync(Id, number, body, new AcceptAllValidator<SaveEightDDisciplineCommand>(), CancellationToken.None);
 
     private static Task<OpenEightDReportCommand> Opening(JsonElement body) =>
         QmcEightDPayload.OpeningAsync(body, new AcceptAllValidator<OpenEightDReportCommand>(), CancellationToken.None);

@@ -19,8 +19,8 @@ public sealed class AnalyticalFlagPayloadTests
     [InlineData("""{ "force": 2 }""", false)]
     [InlineData("""{ "force": false }""", false)]
     [InlineData("""{ "other": true }""", false)]
-    [InlineData("""[]""", false)]
-    [InlineData("""{""", false)]
+    [InlineData("[]", false)]
+    [InlineData("{", false)]
     public async Task Flag_ReadsTheBodyWhenTheQueryHasNone(string body, bool expected) =>
         Assert.Equal(expected, await AnalyticalPayload.FlagAsync(Request(body), "force", CancellationToken.None));
 

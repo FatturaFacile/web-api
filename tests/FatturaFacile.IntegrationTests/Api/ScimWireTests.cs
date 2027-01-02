@@ -33,7 +33,7 @@ public sealed class ScimWireTests
         Assert.Equal(expected, ScimWire.ReadUser(Json(body)).DisplayName);
 
     [Theory]
-    [InlineData("""{}""", true)]
+    [InlineData("{}", true)]
     [InlineData("""{ "active": true }""", true)]
     [InlineData("""{ "active": "True" }""", true)]
     [InlineData("""{ "active": false }""", false)]

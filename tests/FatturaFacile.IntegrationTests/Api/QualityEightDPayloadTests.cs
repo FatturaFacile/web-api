@@ -12,19 +12,12 @@ namespace FatturaFacile.IntegrationTests.Api;
 
 public sealed class QualityEightDPayloadTests
 {
-    private static readonly Guid Id = Guid.Parse("11111111-2222-3333-4444-555555555555");
+    private static readonly Guid Id = Guid.NewGuid();
 
     [Fact]
     public async Task Change_ReadsTheStructuredFields()
     {
-        var body = Json($$"""
-            {
-              "team_member_ids": ["{{Id}}", "x"],
-              "problem_description": { "who": "line 2", "what": 5 },
-              "ishikawa": { "man": ["tired", 2], "machine": "worn" },
-              "five_whys": [ { "why": "w1", "answer": "a1" }, { "why": 3 }, "x" ]
-            }
-            """);
+        var body = Json($$"""{ "team_member_ids": ["{{Id}}", "x"], "problem_description": { "who": "line 2", "what": 5 }, "ishikawa": { "man": ["tired", 2], "machine": "worn" }, "five_whys": [ { "why": "w1", "answer": "a1" }, { "why": 3 }, "x" ] }""");
 
         var command = await Change(body);
 

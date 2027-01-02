@@ -19,7 +19,7 @@ public sealed class ArtisanalGelatoPayloadTests
 
     private const string EmptyItems = /*lang=json,strict*/ """{ "lines": [ {} ], "consumptions": [ {} ], "readings": [ {} ], "components": [ {} ], "slots": [ {} ], "pool": [ {} ], "targets": {}, "tempering": {} }""";
 
-    private static readonly Guid Id = Guid.Parse("11111111-2222-3333-4444-555555555555");
+    private static readonly Guid Id = Guid.NewGuid();
 
     [Fact]
     public async Task EveryList_IsAbsentWhenNotSent()
@@ -87,18 +87,7 @@ public sealed class ArtisanalGelatoPayloadTests
     public async Task Items_ReadEveryField()
     {
         var id = Id.ToString("D");
-        var body = Json($$"""
-            {
-              "lines": [ { "ingredient_id": "{{id}}", "grams": 12.5 } ],
-              "consumptions": [ { "ingredient_id": "{{id}}", "raw_lot_code": "L1", "grams": "3" } ],
-              "readings": [ { "at": "2031-03-04T10:00:00Z", "temperature_celsius": 85, "phase": "heat" }, { "at": "never" } ],
-              "components": [ { "recipe_id": "{{id}}", "label": "Nut", "grams": 100, "quantity": 2, "unit_cost": 1.5 } ],
-              "slots": [ { "slot_number": 3, "recipe_id": "{{id}}" } ],
-              "pool": [ { "ingredient_id": "{{id}}", "min_grams": 1, "max_grams": 9 } ],
-              "targets": { "weight": 1000, "pod": 18, "pac": 25, "total_fat": 8, "slng": 10, "total_solids": 38 },
-              "tempering": { "melt": 45, "cool": 27, "work": 31 }
-            }
-            """);
+        var body = Json($$"""{ "lines": [ { "ingredient_id": "{{id}}", "grams": 12.5 } ], "consumptions": [ { "ingredient_id": "{{id}}", "raw_lot_code": "L1", "grams": "3" } ], "readings": [ { "at": "2031-03-04T10:00:00Z", "temperature_celsius": 85, "phase": "heat" }, { "at": "never" } ], "components": [ { "recipe_id": "{{id}}", "label": "Nut", "grams": 100, "quantity": 2, "unit_cost": 1.5 } ], "slots": [ { "slot_number": 3, "recipe_id": "{{id}}" } ], "pool": [ { "ingredient_id": "{{id}}", "min_grams": 1, "max_grams": 9 } ], "targets": { "weight": 1000, "pod": 18, "pac": 25, "total_fat": 8, "slng": 10, "total_solids": 38 }, "tempering": { "melt": 45, "cool": 27, "work": 31 } }""");
 
         var ganache = await Ganache(body);
         var readings = (await Haccp(body)).Readings.Value!;

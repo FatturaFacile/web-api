@@ -16,14 +16,7 @@ public sealed class WorkflowConfigurationPayloadTests
     [Fact]
     public async Task Matrix_ReadsTheConditionsTheTiersAndTheFallback()
     {
-        var command = await Matrix(Json(/*lang=json,strict*/ """
-            {
-              "code": "m",
-              "fallback_approver": { "approver_type": "role", "approver_value": "admin" },
-              "conditions": [ { "field": "amount", "value": 5 }, { "value": null }, {}, 7 ],
-              "tiers": [ { "tier_level": 1 } ]
-            }
-            """));
+        var command = await Matrix(Json(/*lang=json,strict*/ """{ "code": "m", "fallback_approver": { "approver_type": "role", "approver_value": "admin" }, "conditions": [ { "field": "amount", "value": 5 }, { "value": null }, {}, 7 ], "tiers": [ { "tier_level": 1 } ] }"""));
 
         var matrix = command.Fields;
         Assert.True(matrix.HasFallback);
@@ -38,7 +31,7 @@ public sealed class WorkflowConfigurationPayloadTests
     }
 
     [Theory]
-    [InlineData("""{}""")]
+    [InlineData("{}")]
     [InlineData("""{ "fallback_approver": {} }""")]
     [InlineData("""{ "fallback_approver": [], "conditions": null, "tiers": null }""")]
     public async Task Matrix_AnEmptyFallbackMeansNone(string body)

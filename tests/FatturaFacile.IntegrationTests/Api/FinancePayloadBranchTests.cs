@@ -34,12 +34,7 @@ public sealed class FinancePayloadBranchTests
             CancellationToken.None);
         var sent = await TransferPricingPayload.AgreementAsync(
             id: null,
-            Json(/*lang=json,strict*/ """
-                {
-                  "driver_certified_values": { "value": 5, "certified_at": "2031-02-03" },
-                  "classification_rules": [ { "match": { "cost_center": "a" }, "classification": "c" }, {} ]
-                }
-                """),
+            Json(/*lang=json,strict*/ """{ "driver_certified_values": { "value": 5, "certified_at": "2031-02-03" }, "classification_rules": [ { "match": { "cost_center": "a" }, "classification": "c" }, {} ] }"""),
             new AcceptAllValidator<SaveAgreementCommand>(),
             CancellationToken.None);
 
@@ -132,7 +127,7 @@ public sealed class FinancePayloadBranchTests
     }
 
     [Theory]
-    [InlineData("""{}""", false, false, false)]
+    [InlineData("{}", false, false, false)]
     [InlineData("""{ "fund": {}, "enasarco": [] }""", false, false, false)]
     [InlineData("""{ "fund": { "x": 1 }, "enasarco": { "x": 1 } }""", true, false, true)]
     [InlineData("""{ "fund": [1], "enasarco": { "rate": 1 } }""", true, true, true)]

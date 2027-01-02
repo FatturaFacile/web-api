@@ -12,7 +12,7 @@ namespace FatturaFacile.IntegrationTests.Api;
 
 public sealed class ImpersonationGuardMiddlewareTests
 {
-    private static readonly Guid s_impersonated = Guid.NewGuid();
+    private static readonly Guid ImpersonatedTenant = Guid.NewGuid();
 
     [Theory]
     [InlineData("POST", "/api/v1/auth/logout", true)]
@@ -32,7 +32,7 @@ public sealed class ImpersonationGuardMiddlewareTests
     [Fact]
     public async Task WithinTheImpersonatedCompanyWritesPass()
     {
-        Assert.True(await PassesAsync("POST", "/api/v1/invoices", Guid.NewGuid(), s_impersonated, companyEndpoint: true));
+        Assert.True(await PassesAsync("POST", "/api/v1/invoices", Guid.NewGuid(), ImpersonatedTenant, companyEndpoint: true));
         Assert.False(await PassesAsync("GET", "/api/v1/invoices", Guid.NewGuid(), Guid.NewGuid(), companyEndpoint: true));
     }
 
@@ -52,7 +52,7 @@ public sealed class ImpersonationGuardMiddlewareTests
 
         var impersonation = new Mock<IImpersonationContext>();
         _ = impersonation.SetupGet(i => i.ActorId).Returns(actor);
-        _ = impersonation.SetupGet(i => i.ImpersonatedTenantId).Returns(s_impersonated);
+        _ = impersonation.SetupGet(i => i.ImpersonatedTenantId).Returns(ImpersonatedTenant);
         var provider = new Mock<ITenantProvider>();
         _ = provider.SetupGet(p => p.TenantId).Returns(tenant);
         var writer = new ProblemResponseWriter(new Mock<IProblemDetailsService>().Object, new Mock<ITranslator>().Object);

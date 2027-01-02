@@ -13,14 +13,12 @@ namespace FatturaFacile.IntegrationTests.Api;
 
 public sealed class WorkflowPayloadTests
 {
-    private static readonly Guid Id = Guid.Parse("11111111-2222-3333-4444-555555555555");
+    private static readonly Guid Id = Guid.NewGuid();
 
     [Fact]
     public async Task Node_TakesTheApprovalSettingsFromTheConfiguration()
     {
-        var node = await NewNode(Json($$"""
-            { "node_key": "n1", "config": { "approval_type": "any", "assignee_type": "role", "assignee_id": "admin", "timeout_hours": 4, "escalation_rule_id": "{{Id}}", "business_calendar_id": "{{Id}}" } }
-            """));
+        var node = await NewNode(Json($$"""{ "node_key": "n1", "config": { "approval_type": "any", "assignee_type": "role", "assignee_id": "admin", "timeout_hours": 4, "escalation_rule_id": "{{Id}}", "business_calendar_id": "{{Id}}" } }"""));
 
         Assert.Equal(("any", "role", "admin", 4), (node.ApprovalType.Value, node.AssigneeType.Value, node.AssigneeId.Value, node.TimeoutHours.Value));
         Assert.Equal((Id, Id), (node.EscalationRuleId.Value, node.BusinessCalendarId.Value));
@@ -38,7 +36,7 @@ public sealed class WorkflowPayloadTests
     }
 
     [Theory]
-    [InlineData("""{}""", false)]
+    [InlineData("{}", false)]
     [InlineData("""{ "config": null, "ui_metadata": null }""", true)]
     public async Task Node_WithoutAConfigurationReadsNoSettings(string body, bool sent)
     {
