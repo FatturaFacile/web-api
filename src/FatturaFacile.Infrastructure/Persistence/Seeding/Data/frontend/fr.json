@@ -2651,6 +2651,8 @@
   "ASSOCIATIONS.MSG_ERRORE_NEL_CARICAMENTO_DEL_LIBRO_SOCI": "Erreur lors du chargement du registre des membres",
   "ASSOCIATIONS.MSG_IMPOSSIBILE_RIMUOVERE_IL_SOCIO": "Impossible de supprimer le membre",
   "ASSOCIATIONS.MSG_LIQUIDAZIONE_RIMBORSO_REGISTRATA": "Règlement du remboursement enregistré",
+  "ASSOCIATIONS.MSG_RIMBORSO_APPROVATO": "Remboursement approuvé",
+  "ASSOCIATIONS.MSG_RIMBORSO_RESPINTO": "Remboursement refusé",
   "ASSOCIATIONS.MSG_NUOVO_CORSO_CREATO": "Nouveau cours créé",
   "ASSOCIATIONS.MSG_NUOVO_SOCIO_ISCRITTO_AL_LIBRO_SOCI": "Nouveau membre inscrit au registre des membres",
   "ASSOCIATIONS.MSG_PAGAMENTO_QUOTA_REGISTRATO": "Paiement de la cotisation enregistré",

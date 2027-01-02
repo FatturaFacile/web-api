@@ -12,6 +12,15 @@ The root README no longer carries this list. Entries written before the README r
   - Evidence and certificate attachment identifiers are stored as sent, without checking that the file exists. The XLSX export has no rating history sheet.
   - Schema: migration `CatchUpThroughSupplierMaster` for SQLite and PostgreSQL (8 tables and the certificate columns of `supplier_documents`). The PostgreSQL migration has not been applied to a live server; tests written, not run.
 
+## T2-23 associations
+
+- Associations (T2-23, `associations 17/20`, 15 routes: registry CSV import, reimbursements with their proofs, section accounts, settings, shift substitutions and attention):
+  - The section report reads the account mappings of the management report (`assoc_statement_mappings`). Their maintenance routes belong to `associations 19/20` (T2-25): until then every figure is zero.
+  - Shift assignment, availability and coverage belong to `associations 18/20` (T2-24): until then no assignment can be created through the API.
+  - The reimbursement accounts, reminder days and alert thresholds of the settings are stored; the background jobs that send the reminders and alerts are not ported.
+  - A proof is stored before its row is saved: a failed save can leave an orphan file.
+  - Schema: migration `CatchUpThroughAssociationsPart17` for SQLite and PostgreSQL (`assoc_import_batches`, `assoc_reimbursement_attachments`, `assoc_shift_assignments`, `assoc_shift_availabilities`, `assoc_statement_mappings`, 4 columns of `assoc_settings`). The PostgreSQL migration has not been applied to a live server; tests written, not run.
+
 ## T2-22 associations
 
 - Associations (T2-22, `associations 16/20`, 14 routes: data subject requests, letter of appointment, protocol register, staff receipts):

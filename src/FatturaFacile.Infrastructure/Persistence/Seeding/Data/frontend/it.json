@@ -2651,6 +2651,8 @@
   "ASSOCIATIONS.MSG_ERRORE_NEL_CARICAMENTO_DEL_LIBRO_SOCI": "Errore nel caricamento del libro soci",
   "ASSOCIATIONS.MSG_IMPOSSIBILE_RIMUOVERE_IL_SOCIO": "Impossibile rimuovere il socio",
   "ASSOCIATIONS.MSG_LIQUIDAZIONE_RIMBORSO_REGISTRATA": "Liquidazione rimborso registrata",
+  "ASSOCIATIONS.MSG_RIMBORSO_APPROVATO": "Rimborso approvato",
+  "ASSOCIATIONS.MSG_RIMBORSO_RESPINTO": "Rimborso respinto",
   "ASSOCIATIONS.MSG_NUOVO_CORSO_CREATO": "Nuovo corso creato",
   "ASSOCIATIONS.MSG_NUOVO_SOCIO_ISCRITTO_AL_LIBRO_SOCI": "Nuovo socio iscritto al libro soci",
   "ASSOCIATIONS.MSG_PAGAMENTO_QUOTA_REGISTRATO": "Pagamento quota registrato",

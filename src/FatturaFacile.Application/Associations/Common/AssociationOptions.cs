@@ -30,6 +30,11 @@ public sealed class AssociationOptions
     public int UploadMaxKilobytes { get; set; } = 10240;
 
     /// <summary>
+    /// Gets or sets the most rows one registry import may carry.
+    /// </summary>
+    public int ImportMaxRows { get; set; } = 5000;
+
+    /// <summary>
     /// Gets or sets the lifetime of the member-area links, in days.
     /// </summary>
     public int AreaTokenDays { get; set; } = 30;
