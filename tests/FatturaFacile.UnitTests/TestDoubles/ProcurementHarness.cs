@@ -138,6 +138,15 @@ public sealed class ProcurementHarness : IDisposable
         _ = services.AddScoped<FatturaFacile.Application.SupplierPortals.SupplierOnboardingReader>();
         _ = services.AddScoped<FatturaFacile.Application.SupplierPortals.SupplierDossierBuilder>();
         _ = services.AddScoped<FatturaFacile.Application.SupplierPortals.SupplierDossierGate>();
+
+        // A goods receipt also follows the shipping notices that announced the delivery.
+        _ = services.AddScoped<FatturaFacile.Application.SupplierCatalogs.CatalogPaging>();
+        _ = services.AddScoped<FatturaFacile.Application.SupplierPortals.SupplierPortalContext>();
+        _ = services.AddScoped<FatturaFacile.Application.SupplierPortals.OrderCollaborationStore>();
+        _ = services.AddScoped<FatturaFacile.Application.SupplierPortals.AsnStore>();
+        _ = services.AddScoped<FatturaFacile.Application.SupplierPortals.AsnReader>();
+        _ = services.AddScoped<FatturaFacile.Application.SupplierPortals.AsnReceivingDesk>();
+        _ = services.AddScoped<FatturaFacile.Application.SupplierPortals.AsnReceiptFollower>();
         _ = services.AddSingleton(Mock.Of<IAuditLedger>());
         _ = services.AddScoped<WarehouseLocations>();
         _ = services.AddSingleton(AcademyEvents.Object);

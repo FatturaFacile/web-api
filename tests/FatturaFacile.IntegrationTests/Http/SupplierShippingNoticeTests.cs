@@ -15,7 +15,7 @@ public sealed class SupplierShippingNoticeTests(CustomerPortalTests.PortalApiFac
 {
     private const string Staff = "/api/v1/supplier-portal/asns";
     private const string Self = "/api/v1/supplier-self-service";
-    private const string Sscc = "376123450000000018";
+    private const string Sscc = "376123450000000016";
 
     /// <summary>A notice is drafted, submitted, looked up and received; other suppliers never reach it.</summary>
     /// <returns>A task.</returns>
