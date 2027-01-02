@@ -11,8 +11,9 @@ namespace FatturaFacile.Application.Crm.Segments;
 
 /// <summary>Handles <see cref="SaveCrmSegmentCommand"/>.</summary>
 /// <param name="segments">The segments.</param>
+/// <param name="evaluator">The evaluator.</param>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class SaveCrmSegmentCommandHandler(IRepository<CrmSegment> segments, IUnitOfWork unitOfWork)
+public sealed class SaveCrmSegmentCommandHandler(IRepository<CrmSegment> segments, CrmSegmentEvaluator evaluator, IUnitOfWork unitOfWork)
     : IRequestHandler<SaveCrmSegmentCommand, CrmSegmentDto>
 {
     /// <inheritdoc/>
@@ -47,6 +48,7 @@ public sealed class SaveCrmSegmentCommandHandler(IRepository<CrmSegment> segment
         }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        return CrmSegmentDto.From(segment);
+        var members = await evaluator.MemberIdsAsync(segment, cancellationToken).ConfigureAwait(false);
+        return CrmSegmentDto.From(segment, members.Count);
     }
 }

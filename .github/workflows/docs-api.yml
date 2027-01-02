@@ -39,10 +39,12 @@ jobs:
         with:
           global-json-file: global.json
 
+      # The analyzers are enforced by the build job of the ERP CI pipeline: running them here as well exhausted the memory
+      # of the runner, which was shut down
       - name: Build the API
         run: |
           dotnet restore src/FatturaFacile.Api/FatturaFacile.Api.csproj
-          dotnet build src/FatturaFacile.Api/FatturaFacile.Api.csproj --no-restore -c Release
+          dotnet build src/FatturaFacile.Api/FatturaFacile.Api.csproj --no-restore -c Release -p:RunAnalyzers=false
 
       - name: Start the API and export the OpenAPI document
         env:

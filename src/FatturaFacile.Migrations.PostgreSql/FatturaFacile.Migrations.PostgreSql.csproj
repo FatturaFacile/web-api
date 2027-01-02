@@ -6,6 +6,9 @@
         <Title>FatturaFacile.Migrations.PostgreSql</Title>
         <Product>FatturaFacile</Product>
         <Description>EF Core migrations of ApplicationDbContext for PostgreSQL. The SQLite migrations stay in FatturaFacile.Infrastructure; every model change needs a migration in both.</Description>
+        <!-- Generated code only, whose diagnostics are already off (.editorconfig): analyzing hundreds of megabytes of it
+             adds more than half an hour to the CI build and reports nothing. Compiler warnings still fail the build. -->
+        <RunAnalyzers>false</RunAnalyzers>
     </PropertyGroup>
 
     <ItemGroup>
