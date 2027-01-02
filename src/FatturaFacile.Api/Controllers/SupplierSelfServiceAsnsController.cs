@@ -60,7 +60,7 @@ public sealed class SupplierSelfServiceAsnsController(ISender mediator) : Contro
     /// <summary>Reads one notice.</summary>
     /// <param name="id">The notice.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The notice.</returns>
+    /// <returns>The notice as it now is.</returns>
     [HttpGet("{id:guid}", Name = "supplier-self-service.asns.show")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -85,7 +85,7 @@ public sealed class SupplierSelfServiceAsnsController(ISender mediator) : Contro
     /// <summary>Sends a draft to the buyer.</summary>
     /// <param name="id">The notice.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The notice.</returns>
+    /// <returns>The notice as it now is.</returns>
     [HttpPost("{id:guid}/submit", Name = "supplier-self-service.asns.submit")]
     [EnableRateLimiting(RateLimitingSettings.SupplierPortalPolicy)]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -99,7 +99,7 @@ public sealed class SupplierSelfServiceAsnsController(ISender mediator) : Contro
     /// <param name="id">The notice.</param>
     /// <param name="input">The reason.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The notice.</returns>
+    /// <returns>The notice as it now is.</returns>
     [HttpPost("{id:guid}/cancel", Name = "supplier-self-service.asns.cancel")]
     [EnableRateLimiting(RateLimitingSettings.SupplierPortalPolicy)]
     [ProducesResponseType(StatusCodes.Status200OK)]

@@ -68,7 +68,7 @@ public sealed class SupplierPortalAsnsController(ISender mediator) : ControllerB
     /// <summary>Reads a notice.</summary>
     /// <param name="id">The notice.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The notice.</returns>
+    /// <returns>The notice as it now is.</returns>
     [HttpGet("{id:guid}", Name = "supplier-portal.asns.show")]
     [ModuleAccess(SupplierPortalVocabulary.Module)]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -91,7 +91,7 @@ public sealed class SupplierPortalAsnsController(ISender mediator) : ControllerB
     /// <summary>Starts receiving a notice.</summary>
     /// <param name="id">The notice.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The notice.</returns>
+    /// <returns>The notice as it now is.</returns>
     [HttpPost("{id:guid}/start-receiving", Name = "supplier-portal.asns.start-receiving")]
     [ModuleAccess(Warehouse, ModuleAccessLevel.Write)]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -104,7 +104,7 @@ public sealed class SupplierPortalAsnsController(ISender mediator) : ControllerB
     /// <param name="id">The notice.</param>
     /// <param name="input">The receipt.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The notice.</returns>
+    /// <returns>The notice as it now is.</returns>
     [HttpPost("{id:guid}/receipts", Name = "supplier-portal.asns.receipts")]
     [ModuleAccess(Warehouse, ModuleAccessLevel.Write)]
     [ProducesResponseType(StatusCodes.Status200OK)]
