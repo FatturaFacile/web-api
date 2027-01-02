@@ -21,7 +21,7 @@ public sealed class AssociationReimbursementConfiguration : IEntityTypeConfigura
         _ = builder.Property(e => e.Kind).HasMaxLength(20).IsRequired();
         _ = builder.Property(e => e.Description).HasMaxLength(500).IsRequired();
         _ = builder.Property(e => e.Vehicle).HasMaxLength(100);
-        _ = builder.Property(e => e.Status).HasMaxLength(20).IsRequired();
+        _ = builder.Property(e => e.Status).HasMaxLength(20).IsRequired().IsConcurrencyToken();
         _ = builder.Property(e => e.RejectionReason).HasMaxLength(500);
         _ = builder.Property(e => e.PaymentMethod).HasMaxLength(20);
         _ = builder.Property(e => e.DistanceKm).HasPrecision(10, 2);

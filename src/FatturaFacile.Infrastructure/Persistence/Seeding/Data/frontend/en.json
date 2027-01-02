@@ -2651,6 +2651,8 @@
   "ASSOCIATIONS.MSG_ERRORE_NEL_CARICAMENTO_DEL_LIBRO_SOCI": "Error loading the members register",
   "ASSOCIATIONS.MSG_IMPOSSIBILE_RIMUOVERE_IL_SOCIO": "Unable to remove the member",
   "ASSOCIATIONS.MSG_LIQUIDAZIONE_RIMBORSO_REGISTRATA": "Reimbursement settlement recorded",
+  "ASSOCIATIONS.MSG_RIMBORSO_APPROVATO": "Reimbursement approved",
+  "ASSOCIATIONS.MSG_RIMBORSO_RESPINTO": "Reimbursement rejected",
   "ASSOCIATIONS.MSG_NUOVO_CORSO_CREATO": "New course created",
   "ASSOCIATIONS.MSG_NUOVO_SOCIO_ISCRITTO_AL_LIBRO_SOCI": "New member entered in the members register",
   "ASSOCIATIONS.MSG_PAGAMENTO_QUOTA_REGISTRATO": "Fee payment recorded",
