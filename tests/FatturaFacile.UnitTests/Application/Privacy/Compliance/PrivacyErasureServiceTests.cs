@@ -9,7 +9,6 @@ using FatturaFacile.Domain.CustomerSatisfaction;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Sales;
 using FatturaFacile.UnitTests.TestDoubles;
-using Moq;
 
 namespace FatturaFacile.UnitTests.Application.Privacy.Compliance;
 

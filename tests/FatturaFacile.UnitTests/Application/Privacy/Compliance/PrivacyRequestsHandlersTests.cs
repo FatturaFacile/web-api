@@ -18,7 +18,6 @@ using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Sales;
 using FatturaFacile.UnitTests.TestDoubles;
 using Microsoft.Extensions.Logging.Abstractions;
-using Moq;
 
 namespace FatturaFacile.UnitTests.Application.Privacy.Compliance;
 

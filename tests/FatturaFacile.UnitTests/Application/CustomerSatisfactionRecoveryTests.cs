@@ -5,7 +5,6 @@
 using FatturaFacile.Application.CustomerSatisfaction;
 using FatturaFacile.Domain.CustomerSatisfaction;
 using FatturaFacile.UnitTests.TestDoubles;
-using Moq;
 
 namespace FatturaFacile.UnitTests.Application;
 
