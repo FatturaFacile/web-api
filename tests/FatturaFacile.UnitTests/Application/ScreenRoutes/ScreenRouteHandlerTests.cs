@@ -16,13 +16,12 @@ using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Sales;
 using FatturaFacile.UnitTests.TestDoubles;
-using Moq;
 
 namespace FatturaFacile.UnitTests.Application.ScreenRoutes;
 
 public sealed class ScreenRouteHandlerTests
 {
-    private static readonly DateTime s_now = new(2031, 5, 10, 8, 0, 0, DateTimeKind.Utc);
+    private static readonly DateTime Now = new(2031, 5, 10, 8, 0, 0, DateTimeKind.Utc);
 
     [Fact]
     public async Task KpiSummary_AddsCollectedAmountsToRevenueAndResidualsToReceivables()
@@ -48,7 +47,7 @@ public sealed class ScreenRouteHandlerTests
         Assert.Equal(3, summary.Kpis.InvoicesCount);
         Assert.Equal("CHF", summary.Kpis.ActiveCurrency);
         Assert.Equal("CH", summary.Tenant.Country);
-        Assert.Equal(s_now, summary.MetricsTimestamp);
+        Assert.Equal(Now, summary.MetricsTimestamp);
     }
 
     [Fact]
@@ -199,7 +198,7 @@ public sealed class ScreenRouteHandlerTests
     private static Mock<IDateTimeProvider> Clock()
     {
         var clock = new Mock<IDateTimeProvider>();
-        _ = clock.SetupGet(c => c.UtcNow).Returns(s_now);
+        _ = clock.SetupGet(c => c.UtcNow).Returns(Now);
         return clock;
     }
 }
