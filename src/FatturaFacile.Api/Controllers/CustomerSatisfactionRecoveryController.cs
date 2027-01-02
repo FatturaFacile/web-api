@@ -103,7 +103,7 @@ public sealed class CustomerSatisfactionRecoveryController(ISender mediator, Res
     public async Task<IActionResult> Voice(Guid id, CancellationToken cancellationToken)
     {
         var file = await mediator.Send(new GetSurveyVoiceQuery(id), cancellationToken).ConfigureAwait(false);
-        return File(file.Content, file.ContentType);
+        return File(file.Content.ToArray(), file.ContentType);
     }
 
     /// <summary>The recovery queue, most urgent first.</summary>

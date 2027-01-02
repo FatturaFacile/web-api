@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.CustomerSatisfaction;
+using FatturaFacile.Domain.ValueObjects;
 
 namespace FatturaFacile.Application.CustomerSatisfaction;
 
@@ -41,7 +42,7 @@ public static class SurveyTemplateDefaults
         async Task<string> TextAsync(string key, string locale)
         {
             var qualified = "SURVEY." + key;
-            return await translator.TranslateAsync(qualified, locale, parameters: null, cancellationToken).ConfigureAwait(false) ?? qualified;
+            return await translator.TranslateAsync(qualified, LocaleCode.ResolveBestMatch(locale), parameters: null, cancellationToken).ConfigureAwait(false) ?? qualified;
         }
 
         var template = new SurveyTemplate

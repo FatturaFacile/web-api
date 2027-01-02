@@ -42,12 +42,22 @@ public static class LexiconSentimentAnalyzer
         var negative = words.Count(Negative.Contains);
         var hits = positive + negative;
         var score = hits == 0 ? 0m : Math.Round((positive - negative) / (decimal)hits, 2, MidpointRounding.AwayFromZero);
-        var label = score >= 0.25m ? "positive" : score <= -0.25m ? "negative" : "neutral";
+        var label = score switch { >= 0.25m => "positive", <= -0.25m => "negative", _ => "neutral" };
         return new SentimentAnalysis(score, label, [.. Topics.Where(t => words.Any(t.Keywords.Contains)).Select(t => t.Topic)]);
     }
 
     private static HashSet<string> Words(string list) => new(list.Split(' ', StringSplitOptions.RemoveEmptyEntries), StringComparer.OrdinalIgnoreCase);
 
-    private static int Occurrences(string text, string phrase) => text.Split(phrase, StringSplitOptions.None).Length
-        - 1;
+    private static int Occurrences(string text, string phrase)
+    {
+        var count = 0;
+        var index = text.IndexOf(phrase, StringComparison.OrdinalIgnoreCase);
+        while (index >= 0)
+        {
+            count++;
+            index = text.IndexOf(phrase, index + phrase.Length, StringComparison.OrdinalIgnoreCase);
+        }
+
+        return count;
+    }
 }

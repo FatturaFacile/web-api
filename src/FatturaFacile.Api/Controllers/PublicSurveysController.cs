@@ -8,7 +8,7 @@ using FatturaFacile.Api.CustomerSatisfaction;
 using FatturaFacile.Api.Hosting;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Application.CustomerSatisfaction;
-using FatturaFacile.Application.Reports;
+using FatturaFacile.Application.Reports.Links;
 using FatturaFacile.Application.Responses;
 using FatturaFacile.Domain.Exceptions;
 using MediatR;
@@ -147,7 +147,7 @@ public sealed class PublicSurveysController(ISender mediator, ResourceMessages m
         {
             Token = token,
             CommentText = commentText,
-            Voice = voice is null ? null : await ReadAsync(voice, cancellationToken).ConfigureAwait(false),
+            Voice = voice is null ? null : (ReadOnlyMemory<byte>?)await ReadAsync(voice, cancellationToken).ConfigureAwait(false),
             VoiceContentType = voice?.ContentType,
             VoiceDurationSeconds = voiceDurationSeconds,
             VoiceTranscript = voiceTranscript,

@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Domain.CustomerSatisfaction;
 using FluentValidation;
 
 namespace FatturaFacile.Application.CustomerSatisfaction;
@@ -15,6 +16,6 @@ public sealed class RecordSurveyScoreCommandValidator : AbstractValidator<Record
     public RecordSurveyScoreCommandValidator()
     {
         _ = RuleFor(c => c.Score).NotNull().InclusiveBetween(0, 10).OverridePropertyName("score");
-        _ = RuleFor(c => c.SubmittedVia).Must(v => v is null or "landing_page" or "whatsapp_reply" or "one_click_link").OverridePropertyName("submitted_via");
+        _ = RuleFor(c => c.SubmittedVia).Must(v => v is null || SurveyVocabulary.SubmittedVia.Contains(v, StringComparer.Ordinal)).OverridePropertyName("submitted_via");
     }
 }

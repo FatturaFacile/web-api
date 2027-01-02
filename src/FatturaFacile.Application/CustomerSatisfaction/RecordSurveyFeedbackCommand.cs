@@ -18,7 +18,7 @@ public sealed record RecordSurveyFeedbackCommand : IRequest<SurveyResponseDto>
     public string? CommentText { get; init; }
 
     /// <summary>Gets the audio.</summary>
-    public byte[]? Voice { get; init; }
+    public ReadOnlyMemory<byte>? Voice { get; init; }
 
     /// <summary>Gets the content type of the audio.</summary>
     public string? VoiceContentType { get; init; }

@@ -57,8 +57,8 @@ public sealed class SaveSurveyTemplateCommandHandler(IRepository<SurveyTemplate>
 
     private static void ApplyTexts(SurveyTemplate template, SaveSurveyTemplateCommand request)
     {
-        template.Messages = request.Messages.HasValue ? request.Messages.Value ?? [] : template.Messages;
-        template.FollowUpConfig = request.FollowUpConfig.HasValue ? request.FollowUpConfig.Value ?? [] : template.FollowUpConfig;
+        template.Messages = request.Messages.HasValue ? request.Messages.Value ?? [with(StringComparer.Ordinal)] : template.Messages;
+        template.FollowUpConfig = request.FollowUpConfig.HasValue ? request.FollowUpConfig.Value ?? [with(StringComparer.Ordinal)] : template.FollowUpConfig;
         template.Dimensions = request.Dimensions.HasValue ? request.Dimensions.Value ?? new() : template.Dimensions;
     }
 

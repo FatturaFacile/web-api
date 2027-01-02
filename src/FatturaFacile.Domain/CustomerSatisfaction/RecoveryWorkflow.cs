@@ -27,7 +27,8 @@ public static class RecoveryWorkflow
     /// <summary>Whether a status ends the work.</summary>
     /// <param name="status">The status.</param>
     /// <returns>True for resolved and closed.</returns>
-    public static bool IsFinal(string status) => status is Resolved or Closed;
+    public static bool IsFinal(string status) =>
+        string.Equals(status, Resolved, StringComparison.Ordinal) || string.Equals(status, Closed, StringComparison.Ordinal);
 
     /// <summary>The statuses a case can move to.</summary>
     /// <param name="status">The current status.</param>

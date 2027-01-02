@@ -5,6 +5,7 @@
 using System.Diagnostics.CodeAnalysis;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.CustomerSatisfaction;
+using FatturaFacile.Domain.Enums;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Repositories;
 using MediatR;

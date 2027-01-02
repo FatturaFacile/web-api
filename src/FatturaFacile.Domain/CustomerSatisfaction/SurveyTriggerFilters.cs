@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
+
 namespace FatturaFacile.Domain.CustomerSatisfaction;
 
 /// <summary>
@@ -10,15 +12,19 @@ namespace FatturaFacile.Domain.CustomerSatisfaction;
 public sealed class SurveyTriggerFilters
 {
     /// <summary>Gets or sets the accepted departments.</summary>
+    [SuppressMessage("Design", "MA0016:Prefer using collection abstraction instead of implementation", Justification = "Mapped by a JSON converter.")]
     public List<string>? DepartmentCode { get; set; }
 
     /// <summary>Gets or sets the accepted branches.</summary>
+    [SuppressMessage("Design", "MA0016:Prefer using collection abstraction instead of implementation", Justification = "Mapped by a JSON converter.")]
     public List<string>? BranchCode { get; set; }
 
     /// <summary>Gets or sets the accepted product lines.</summary>
+    [SuppressMessage("Design", "MA0016:Prefer using collection abstraction instead of implementation", Justification = "Mapped by a JSON converter.")]
     public List<string>? ProductLineCode { get; set; }
 
     /// <summary>Gets or sets the accepted customer tiers.</summary>
+    [SuppressMessage("Design", "MA0016:Prefer using collection abstraction instead of implementation", Justification = "Mapped by a JSON converter.")]
     public List<string>? CustomerTier { get; set; }
 
     /// <summary>Gets or sets the smallest accepted amount.</summary>
@@ -30,11 +36,9 @@ public sealed class SurveyTriggerFilters
     public bool Accepts(SurveyEventFacts facts)
     {
         ArgumentNullException.ThrowIfNull(facts);
-        return Allows(DepartmentCode, facts.DepartmentCode)
-            && Allows(BranchCode, facts.BranchCode)
-            && Allows(ProductLineCode, facts.ProductLineCode)
-            && Allows(CustomerTier, facts.CustomerTier)
-            && (MinAmount is not { } minimum || (facts.Amount ?? 0m) >= minimum);
+        var organisation = Allows(DepartmentCode, facts.DepartmentCode) && Allows(BranchCode, facts.BranchCode);
+        var offer = Allows(ProductLineCode, facts.ProductLineCode) && Allows(CustomerTier, facts.CustomerTier);
+        return organisation && offer && (MinAmount is not { } minimum || (facts.Amount ?? 0m) >= minimum);
     }
 
     private static bool Allows(List<string>? accepted, string? actual) =>

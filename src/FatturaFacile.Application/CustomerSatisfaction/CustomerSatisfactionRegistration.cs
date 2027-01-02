@@ -22,6 +22,7 @@ public static class CustomerSatisfactionRegistration
         _ = services.AddScoped<SurveyScheduler>();
         _ = services.AddScoped<SurveyMessageComposer>();
         _ = services.AddScoped<SurveyPublicAccess>();
+        _ = services.AddScoped<DetractorFollowUp>();
         _ = services.AddScoped<DetractorRecovery>();
         _ = services.AddScoped<SurveyAnswerViews>();
         _ = services.AddScoped<SurveyPrivacyEraser>();

@@ -16,36 +16,36 @@ namespace FatturaFacile.Application.CustomerSatisfaction;
 public sealed class SurveyViews(IRepository<SurveyTemplate> templates, IRepository<Contact> contacts)
 {
     /// <summary>The view of a rule.</summary>
-    /// <param name="template">The rule.</param>
+    /// <param name="rule">The rule.</param>
     /// <returns>The view.</returns>
-    public static SurveyTemplateDto Template(SurveyTemplate template)
+    public static SurveyTemplateDto Template(SurveyTemplate rule)
     {
-        ArgumentNullException.ThrowIfNull(template);
-        var scale = SurveyScale.For(template.SurveyType);
+        ArgumentNullException.ThrowIfNull(rule);
+        var scale = SurveyScale.For(rule.SurveyType);
         return new SurveyTemplateDto
         {
-            Id = template.Id,
-            Code = template.Code,
-            Name = template.Name,
-            Description = template.Description,
-            SurveyType = template.SurveyType,
+            Id = rule.Id,
+            Code = rule.Code,
+            Name = rule.Name,
+            Description = rule.Description,
+            SurveyType = rule.SurveyType,
             Scale = new SurveyScaleDto(scale.Min, scale.Max),
-            TriggerEvent = template.TriggerEvent,
-            TriggerFilters = template.TriggerFilters,
-            Priority = template.Priority,
-            Channels = template.Channels,
-            DelayHours = template.DelayHours,
-            CooldownDays = template.CooldownDays,
-            DetractorThreshold = template.DetractorThreshold,
-            EffectiveDetractorThreshold = template.EffectiveDetractorThreshold,
-            SlaHours = template.SlaHours,
-            AllowVoiceComment = template.AllowVoiceComment,
-            Messages = template.Messages,
-            FollowUpConfig = template.FollowUpConfig,
-            Dimensions = template.Dimensions,
-            IsActive = template.IsActive,
-            CreatedAt = template.CreatedAt,
-            UpdatedAt = template.UpdatedAt,
+            TriggerEvent = rule.TriggerEvent,
+            TriggerFilters = rule.TriggerFilters,
+            Priority = rule.Priority,
+            Channels = rule.Channels,
+            DelayHours = rule.DelayHours,
+            CooldownDays = rule.CooldownDays,
+            DetractorThreshold = rule.DetractorThreshold,
+            EffectiveDetractorThreshold = rule.EffectiveDetractorThreshold,
+            SlaHours = rule.SlaHours,
+            AllowVoiceComment = rule.AllowVoiceComment,
+            Messages = rule.Messages,
+            FollowUpConfig = rule.FollowUpConfig,
+            Dimensions = rule.Dimensions,
+            IsActive = rule.IsActive,
+            CreatedAt = rule.CreatedAt,
+            UpdatedAt = rule.UpdatedAt,
         };
     }
 

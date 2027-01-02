@@ -9,4 +9,4 @@ namespace FatturaFacile.Application.CustomerSatisfaction;
 /// </summary>
 /// <param name="Content">The audio.</param>
 /// <param name="ContentType">The content type.</param>
-public sealed record SurveyVoiceFile(byte[] Content, string ContentType);
+public sealed record SurveyVoiceFile(ReadOnlyMemory<byte> Content, string ContentType);

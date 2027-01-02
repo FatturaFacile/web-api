@@ -28,36 +28,36 @@ public sealed class SurveyAnswerViews(
     IDateTimeProvider clock)
 {
     /// <summary>The view of an answer without the related names, as the public page receives it.</summary>
-    /// <param name="response">The answer.</param>
+    /// <param name="answer">The answer.</param>
     /// <returns>The view.</returns>
-    public static SurveyResponseDto Response(SurveyResponse response)
+    public static SurveyResponseDto Response(SurveyResponse answer)
     {
-        ArgumentNullException.ThrowIfNull(response);
+        ArgumentNullException.ThrowIfNull(answer);
         return new SurveyResponseDto
         {
-            Id = response.Id,
-            SurveyDispatchId = response.SurveyDispatchId,
-            SurveyTemplateId = response.SurveyTemplateId,
-            CustomerId = response.CustomerId,
-            SurveyType = response.SurveyType,
-            Score = response.Score,
-            NormalizedBand = response.NormalizedBand,
-            IsDetractor = response.IsDetractor,
-            CommentText = response.CommentText,
-            HasVoice = response.VoicePath is not null,
-            VoiceDurationSeconds = response.VoiceDurationSeconds,
-            VoiceTranscript = response.VoiceTranscript,
-            SentimentScore = response.SentimentScore,
-            SentimentLabel = response.SentimentLabel,
-            SentimentTopics = response.SentimentTopics,
-            DepartmentCode = response.DepartmentCode,
-            TechnicianId = response.TechnicianId,
-            ProductLineCode = response.ProductLineCode,
-            BranchCode = response.BranchCode,
-            SubmittedVia = response.SubmittedVia,
-            Locale = response.Locale,
-            InitialClickedAt = response.InitialClickedAt,
-            CommentUpdatedAt = response.CommentUpdatedAt,
+            Id = answer.Id,
+            SurveyDispatchId = answer.SurveyDispatchId,
+            SurveyTemplateId = answer.SurveyTemplateId,
+            CustomerId = answer.CustomerId,
+            SurveyType = answer.SurveyType,
+            Score = answer.Score,
+            NormalizedBand = answer.NormalizedBand,
+            IsDetractor = answer.IsDetractor,
+            CommentText = answer.CommentText,
+            HasVoice = answer.VoicePath is not null,
+            VoiceDurationSeconds = answer.VoiceDurationSeconds,
+            VoiceTranscript = answer.VoiceTranscript,
+            SentimentScore = answer.SentimentScore,
+            SentimentLabel = answer.SentimentLabel,
+            SentimentTopics = answer.SentimentTopics,
+            DepartmentCode = answer.DepartmentCode,
+            TechnicianId = answer.TechnicianId,
+            ProductLineCode = answer.ProductLineCode,
+            BranchCode = answer.BranchCode,
+            SubmittedVia = answer.SubmittedVia,
+            Locale = answer.Locale,
+            InitialClickedAt = answer.InitialClickedAt,
+            CommentUpdatedAt = answer.CommentUpdatedAt,
         };
     }
 

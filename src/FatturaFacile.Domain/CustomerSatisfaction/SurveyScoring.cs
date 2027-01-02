@@ -15,9 +15,9 @@ public static class SurveyScoring
     /// <returns>The band code.</returns>
     public static string Band(string surveyType, int score) => surveyType switch
     {
-        SurveyVocabulary.Csat => score >= 4 ? "satisfied" : score == 3 ? "neutral" : "dissatisfied",
-        SurveyVocabulary.Ces => score <= 3 ? "satisfied" : score == 4 ? "neutral" : "dissatisfied",
-        _ => score >= 9 ? "promoter" : score >= 7 ? "passive" : "detractor",
+        SurveyVocabulary.Csat => score switch { >= 4 => "satisfied", 3 => "neutral", _ => "dissatisfied" },
+        SurveyVocabulary.Ces => score switch { <= 3 => "satisfied", 4 => "neutral", _ => "dissatisfied" },
+        _ => score switch { >= 9 => "promoter", >= 7 => "passive", _ => "detractor" },
     };
 
     /// <summary>The follow-up question of a band.</summary>

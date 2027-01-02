@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using FatturaFacile.Domain.Primitives;
 
 namespace FatturaFacile.Domain.CustomerSatisfaction;
@@ -45,6 +46,7 @@ public sealed class SurveyTemplate : BaseEnterpriseEntity, ITenantEntity
     public int Priority { get; set; } = 100;
 
     /// <summary>Gets or sets the channels in order of preference.</summary>
+    [SuppressMessage("Design", "MA0016:Prefer using collection abstraction instead of implementation", Justification = "Mapped by a JSON converter.")]
     public List<string> Channels { get; set; } = [];
 
     /// <summary>Gets or sets the hours between the event and the invitation.</summary>
@@ -63,10 +65,12 @@ public sealed class SurveyTemplate : BaseEnterpriseEntity, ITenantEntity
     public bool AllowVoiceComment { get; set; }
 
     /// <summary>Gets or sets the invitation texts by locale.</summary>
-    public Dictionary<string, SurveyMessageText> Messages { get; set; } = [];
+    [SuppressMessage("Design", "MA0016:Prefer using collection abstraction instead of implementation", Justification = "Mapped by a JSON converter.")]
+    public Dictionary<string, SurveyMessageText> Messages { get; set; } = [with(StringComparer.Ordinal)];
 
     /// <summary>Gets or sets the follow-up questions by score band ("low", "mid", "high") and locale.</summary>
-    public Dictionary<string, Dictionary<string, string>> FollowUpConfig { get; set; } = [];
+    [SuppressMessage("Design", "MA0016:Prefer using collection abstraction instead of implementation", Justification = "Mapped by a JSON converter.")]
+    public Dictionary<string, Dictionary<string, string>> FollowUpConfig { get; set; } = [with(StringComparer.Ordinal)];
 
     /// <summary>Gets or sets the default dimensions.</summary>
     public SurveyDimensions Dimensions { get; set; } = new();

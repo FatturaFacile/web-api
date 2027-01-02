@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using FatturaFacile.Domain.Primitives;
 
 namespace FatturaFacile.Domain.CustomerSatisfaction;
@@ -61,6 +62,7 @@ public sealed class SurveyResponse : BaseEnterpriseEntity, ITenantEntity
     public string? SentimentLabel { get; set; }
 
     /// <summary>Gets or sets the themes found.</summary>
+    [SuppressMessage("Design", "MA0016:Prefer using collection abstraction instead of implementation", Justification = "Mapped by a JSON converter.")]
     public List<string> SentimentTopics { get; set; } = [];
 
     /// <summary>Gets or sets the department.</summary>

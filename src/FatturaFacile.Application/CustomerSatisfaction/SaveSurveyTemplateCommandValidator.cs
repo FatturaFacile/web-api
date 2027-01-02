@@ -12,6 +12,8 @@ namespace FatturaFacile.Application.CustomerSatisfaction;
 /// </summary>
 public sealed class SaveSurveyTemplateCommandValidator : AbstractValidator<SaveSurveyTemplateCommand>
 {
+    private static readonly string[] FollowUpBands = ["low", "mid", "high"];
+
     /// <summary>Initializes a new instance of the <see cref="SaveSurveyTemplateCommandValidator"/> class.</summary>
     public SaveSurveyTemplateCommandValidator()
     {
@@ -37,29 +39,62 @@ public sealed class SaveSurveyTemplateCommandValidator : AbstractValidator<SaveS
         _ = RuleFor(c => c.Dimensions.Value).Must(ValidDimensions).OverridePropertyName("dimensions");
     }
 
-    private static bool KnownAndDistinct(IReadOnlyList<string>? channels) =>
-        channels is null
-        || (channels.All(c => SurveyVocabulary.Channels.Contains(c, StringComparer.Ordinal)) && channels.Distinct(StringComparer.Ordinal).Count() == channels.Count);
+    private static bool KnownAndDistinct(IReadOnlyList<string>? channels)
+    {
+        if (channels is null)
+        {
+            return true;
+        }
 
-    private static bool Short(List<string>? values, int maximum) => values is null || values.TrueForAll(v => v is not null && v.Length <= maximum);
+        HashSet<string> distinct = [with(StringComparer.Ordinal), .. channels];
+        return distinct.Count == channels.Count && distinct.IsSubsetOf(SurveyVocabulary.Channels);
+    }
+
+    private static bool Short(List<string>? values, int maximum) => values?.TrueForAll(v => v is not null && v.Length <= maximum) != false;
 
     private static bool Short(string? value, int maximum) => value is null || value.Length <= maximum;
 
-    private static bool ValidFilters(SurveyTriggerFilters? filters) =>
-        filters is null
-        || (Short(filters.DepartmentCode, 60) && Short(filters.BranchCode, 60) && Short(filters.ProductLineCode, 60) && Short(filters.CustomerTier, 30)
-            && filters.MinAmount is null or >= 0m);
+    private static bool ValidFilters(SurveyTriggerFilters? filters)
+    {
+        if (filters is null)
+        {
+            return true;
+        }
 
-    private static bool ValidMessages(Dictionary<string, SurveyMessageText>? messages) =>
-        messages is null
-        || messages.Values.All(m => m is not null && !string.IsNullOrWhiteSpace(m.Subject) && m.Subject.Length <= 200
-            && !string.IsNullOrWhiteSpace(m.Body) && m.Body.Length <= 4000 && Short(m.OneClickLabel, 200));
+        var organisation = Short(filters.DepartmentCode, 60) && Short(filters.BranchCode, 60);
+        var offer = Short(filters.ProductLineCode, 60) && Short(filters.CustomerTier, 30);
+        return organisation && offer && filters.MinAmount is null or >= 0m;
+    }
 
-    private static bool ValidFollowUps(Dictionary<string, Dictionary<string, string>>? config) =>
-        config is null
-        || config.All(band => band.Key is "low" or "mid" or "high" && band.Value is not null && band.Value.Values.All(v => v is not null && v.Length <= 500));
+    private static bool ValidMessages(Dictionary<string, SurveyMessageText>? messages) => messages?.Values.All(ValidMessage) != false;
 
-    private static bool ValidDimensions(SurveyDimensions? dimensions) =>
-        dimensions is null
-        || (Short(dimensions.DepartmentCode, 60) && Short(dimensions.ProductLineCode, 60) && Short(dimensions.BranchCode, 60));
+    private static bool ValidMessage(SurveyMessageText? message)
+    {
+        if (message is null)
+        {
+            return false;
+        }
+
+        var subject = !string.IsNullOrWhiteSpace(message.Subject) && message.Subject.Length <= 200;
+        var body = !string.IsNullOrWhiteSpace(message.Body) && message.Body.Length <= 4000;
+        return subject && body && Short(message.OneClickLabel, 200);
+    }
+
+    private static bool ValidFollowUps(Dictionary<string, Dictionary<string, string>>? config) => config?.All(ValidQuestions) != false;
+
+    private static bool ValidQuestions(KeyValuePair<string, Dictionary<string, string>> band)
+    {
+        var known = FollowUpBands.Contains(band.Key, StringComparer.Ordinal);
+        return known && band.Value?.Values.All(v => v is not null && v.Length <= 500) == true;
+    }
+
+    private static bool ValidDimensions(SurveyDimensions? dimensions)
+    {
+        if (dimensions is null)
+        {
+            return true;
+        }
+
+        return Short(dimensions.DepartmentCode, 60) && Short(dimensions.ProductLineCode, 60) && Short(dimensions.BranchCode, 60);
+    }
 }

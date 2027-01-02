@@ -42,6 +42,10 @@ public sealed class SurveyPrivacyEraser(IRepository<SurveyResponse> responses, I
         return changed;
     }
 
-    private static bool HoldsPersonalData(SurveyResponse row) =>
-        row.CommentText is not null || row.VoicePath is not null || row.VoiceTranscript is not null || row.ClientIp is not null || row.UserAgent is not null;
+    private static bool HoldsPersonalData(SurveyResponse row)
+    {
+        var spoken = row.VoicePath is not null || row.VoiceTranscript is not null;
+        var origin = row.ClientIp is not null || row.UserAgent is not null;
+        return row.CommentText is not null || spoken || origin;
+    }
 }

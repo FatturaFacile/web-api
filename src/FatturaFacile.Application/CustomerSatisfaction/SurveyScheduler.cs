@@ -43,9 +43,12 @@ public sealed class SurveyScheduler(
     private static (string Channel, bool Reachable) ChannelFor(SurveyTemplate template, Contact? contact)
     {
         var channel = template.Channels.Find(c => !string.IsNullOrWhiteSpace(Address(c, contact)));
-        return channel is null
-            ? (template.Channels.Count > 0 ? template.Channels[0] : SurveyVocabulary.Email, false)
-            : (channel, true);
+        if (channel is not null)
+        {
+            return (channel, true);
+        }
+
+        return (template.Channels.Count > 0 ? template.Channels[0] : SurveyVocabulary.Email, false);
     }
 
     private static string? Address(string channel, Contact? contact) =>

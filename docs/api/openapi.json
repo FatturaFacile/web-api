@@ -83651,6 +83651,943 @@
         }
       }
     },
+    "/api/v1/customer-satisfaction/lookups": {
+      "get": {
+        "tags": [
+          "CustomerSatisfaction"
+        ],
+        "summary": "The codes, scales and team members of the module.",
+        "operationId": "customer-satisfaction.lookups",
+        "responses": {
+          "200": {
+            "description": "The result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfSurveyLookupsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customer-satisfaction/templates": {
+      "get": {
+        "tags": [
+          "CustomerSatisfaction"
+        ],
+        "summary": "Lists the survey rules.",
+        "operationId": "customer-satisfaction.templates.index",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Part of the name or code.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "survey_type",
+            "in": "query",
+            "description": "Instrument filter.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "trigger_event",
+            "in": "query",
+            "description": "Event filter.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "is_active",
+            "in": "query",
+            "description": "Active filter.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The page, from 1.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "The page size, at most 100.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfSurveyTemplateDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "CustomerSatisfaction"
+        ],
+        "summary": "Creates a survey rule.",
+        "operationId": "customer-satisfaction.templates.store",
+        "requestBody": {
+          "description": "The request body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfSurveyTemplateDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customer-satisfaction/templates/{id}": {
+      "get": {
+        "tags": [
+          "CustomerSatisfaction"
+        ],
+        "summary": "One survey rule.",
+        "operationId": "customer-satisfaction.templates.show",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The rule.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfSurveyTemplateDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "CustomerSatisfaction"
+        ],
+        "summary": "Changes the named fields of a survey rule.",
+        "operationId": "customer-satisfaction.templates.update",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The rule.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The request body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfSurveyTemplateDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "CustomerSatisfaction"
+        ],
+        "summary": "Deletes a survey rule; its invitations are kept.",
+        "operationId": "customer-satisfaction.templates.destroy",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The rule.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfboolean"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customer-satisfaction/templates/install-defaults": {
+      "post": {
+        "tags": [
+          "CustomerSatisfaction"
+        ],
+        "summary": "Installs the stock NPS, CSAT and CES rules missing in the company.",
+        "operationId": "customer-satisfaction.templates.install-defaults",
+        "responses": {
+          "200": {
+            "description": "The result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfSurveyDefaultsResultDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customer-satisfaction/triggers": {
+      "post": {
+        "tags": [
+          "CustomerSatisfaction"
+        ],
+        "summary": "Reports an ERP event that may trigger a survey; the data is null when no rule matches.",
+        "operationId": "customer-satisfaction.triggers.store",
+        "requestBody": {
+          "description": "The request body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfSurveyDispatchDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customer-satisfaction/dispatches": {
+      "get": {
+        "tags": [
+          "CustomerSatisfaction"
+        ],
+        "summary": "Lists the invitations.",
+        "operationId": "customer-satisfaction.dispatches.index",
+        "parameters": [
+          {
+            "name": "dispatch_status",
+            "in": "query",
+            "description": "Status filter.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "trigger_event",
+            "in": "query",
+            "description": "Event filter.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "customer_id",
+            "in": "query",
+            "description": "Customer filter.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "survey_type",
+            "in": "query",
+            "description": "Instrument filter.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day of creation.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day of creation.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The page, from 1.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "The page size, at most 100.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfSurveyDispatchDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customer-satisfaction/dispatches/{id}": {
+      "get": {
+        "tags": [
+          "CustomerSatisfaction"
+        ],
+        "summary": "One invitation.",
+        "operationId": "customer-satisfaction.dispatches.show",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The invitation.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfSurveyDispatchDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customer-satisfaction/dispatches/process": {
+      "post": {
+        "tags": [
+          "CustomerSatisfaction"
+        ],
+        "summary": "Sends the due invitations now; the scheduler does it every five minutes.",
+        "operationId": "customer-satisfaction.dispatches.process",
+        "responses": {
+          "200": {
+            "description": "The result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfSurveyProcessResultDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customer-satisfaction/responses": {
+      "get": {
+        "tags": [
+          "CustomerSatisfactionRecovery"
+        ],
+        "summary": "Lists the answers, newest first.",
+        "operationId": "customer-satisfaction.responses.index",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Part of the comment.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "survey_type",
+            "in": "query",
+            "description": "Instrument filter.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "is_detractor",
+            "in": "query",
+            "description": "Detractor filter.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "customer_id",
+            "in": "query",
+            "description": "Customer filter.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "department_code",
+            "in": "query",
+            "description": "Department filter.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "technician_id",
+            "in": "query",
+            "description": "Technician filter.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "product_line_code",
+            "in": "query",
+            "description": "Product line filter.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "branch_code",
+            "in": "query",
+            "description": "Branch filter.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfSurveyResponseDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customer-satisfaction/responses/{id}": {
+      "get": {
+        "tags": [
+          "CustomerSatisfactionRecovery"
+        ],
+        "summary": "One answer.",
+        "operationId": "customer-satisfaction.responses.show",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The answer.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfSurveyResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customer-satisfaction/responses/{id}/voice": {
+      "get": {
+        "tags": [
+          "CustomerSatisfactionRecovery"
+        ],
+        "summary": "The voice note of an answer.",
+        "operationId": "customer-satisfaction.responses.voice",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The answer.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileContentResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customer-satisfaction/recovery-cases": {
+      "get": {
+        "tags": [
+          "CustomerSatisfactionRecovery"
+        ],
+        "summary": "The recovery queue, most urgent first.",
+        "operationId": "customer-satisfaction.recovery-cases.index",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Status filter.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "open_only",
+            "in": "query",
+            "description": "Only the cases not yet resolved or closed.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "priority",
+            "in": "query",
+            "description": "Priority filter.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "customer_id",
+            "in": "query",
+            "description": "Customer filter.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIReadOnlyListOfRecoveryCaseDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customer-satisfaction/recovery-cases/{id}": {
+      "get": {
+        "tags": [
+          "CustomerSatisfactionRecovery"
+        ],
+        "summary": "One recovery case.",
+        "operationId": "customer-satisfaction.recovery-cases.show",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The case.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfRecoveryCaseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customer-satisfaction/recovery-cases/{id}/transition": {
+      "post": {
+        "tags": [
+          "CustomerSatisfactionRecovery"
+        ],
+        "summary": "Moves a case to another status.",
+        "operationId": "customer-satisfaction.recovery-cases.transition",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The case.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Status, root cause and resolution.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfRecoveryCaseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customer-satisfaction/recovery-cases/{id}/assign": {
+      "put": {
+        "tags": [
+          "CustomerSatisfactionRecovery"
+        ],
+        "summary": "Sets the owners of a case.",
+        "operationId": "customer-satisfaction.recovery-cases.assign",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The case.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Account manager and support lead.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfRecoveryCaseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/custom-fields/definitions": {
       "get": {
         "tags": [
@@ -263813,6 +264750,407 @@
         }
       }
     },
+    "/api/v1/public/surveys/{token}": {
+      "get": {
+        "tags": [
+          "PublicSurveys"
+        ],
+        "summary": "The survey behind a link.",
+        "operationId": "public.surveys.show",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "description": "The token.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfPublicSurveyDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Gone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/surveys/{token}/rate/{score}": {
+      "get": {
+        "tags": [
+          "PublicSurveys"
+        ],
+        "summary": "The one-click link of an e-mail: records the score and opens the landing page.",
+        "operationId": "public.surveys.rate",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "description": "The token.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "score",
+            "in": "path",
+            "description": "The score.",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfSurveyResponseDto"
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "Found",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/surveys/{token}/respond": {
+      "post": {
+        "tags": [
+          "PublicSurveys"
+        ],
+        "summary": "The score chosen on the landing page.",
+        "operationId": "public.surveys.respond",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "description": "The token.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The score.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicSurveyScoreRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicSurveyScoreRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicSurveyScoreRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfSurveyResponseDto"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfSurveyResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/surveys/{token}/whatsapp-reply": {
+      "post": {
+        "tags": [
+          "PublicSurveys"
+        ],
+        "summary": "The score of a WhatsApp reply.",
+        "operationId": "public.surveys.whatsapp-reply",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "description": "The token.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The score.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicSurveyScoreRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicSurveyScoreRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicSurveyScoreRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfSurveyResponseDto"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfSurveyResponseDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/surveys/{token}/feedback": {
+      "post": {
+        "tags": [
+          "PublicSurveys"
+        ],
+        "summary": "The comment or voice note after the score.",
+        "operationId": "public.surveys.feedback",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "description": "The token.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The transcript of the browser.",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "voice": {
+                        "$ref": "#/components/schemas/IFormFile"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "comment_text": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "voice_duration_seconds": {
+                        "pattern": "^-?(?:0|[1-9]\\d*)$",
+                        "type": [
+                          "integer",
+                          "string"
+                        ],
+                        "format": "int32"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "voice_transcript": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfSurveyResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/surveys/{token}/opt-out": {
+      "get": {
+        "tags": [
+          "PublicSurveys"
+        ],
+        "summary": "Stops the surveys from the link of a message.",
+        "operationId": "public.surveys.opt-out",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "description": "The token.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The confirmation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfboolean"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "PublicSurveys"
+        ],
+        "summary": "Stops the surveys from the landing page.",
+        "operationId": "public.surveys.opt-out.post",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "description": "The token.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The confirmation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfboolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/purchases/export-pain001": {
       "post": {
         "tags": [
@@ -443706,6 +445044,37 @@
           }
         }
       },
+      "ApiResponseOfIReadOnlyListOfRecoveryCaseDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/RecoveryCaseDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
       "ApiResponseOfIReadOnlyListOfRecruitingEmailTemplateDto": {
         "required": [
           "success",
@@ -448563,6 +449932,99 @@
             ],
             "items": {
               "$ref": "#/components/schemas/SupplierTermDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfIReadOnlyListOfSurveyDispatchDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SurveyDispatchDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfIReadOnlyListOfSurveyResponseDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SurveyResponseDto"
+            }
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfIReadOnlyListOfSurveyTemplateDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SurveyTemplateDto"
             }
           },
           "meta": {
@@ -468285,6 +469747,38 @@
           }
         }
       },
+      "ApiResponseOfPublicSurveyDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PublicSurveyDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
       "ApiResponseOfPunchImportResultDto": {
         "required": [
           "success",
@@ -470354,6 +471848,38 @@
               },
               {
                 "$ref": "#/components/schemas/RecordTranslationsDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfRecoveryCaseDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RecoveryCaseDto"
               }
             ]
           },
@@ -480267,6 +481793,198 @@
               },
               {
                 "$ref": "#/components/schemas/SupportBootstrapData"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfSurveyDefaultsResultDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SurveyDefaultsResultDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfSurveyDispatchDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SurveyDispatchDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfSurveyLookupsDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SurveyLookupsDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfSurveyProcessResultDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SurveyProcessResultDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfSurveyResponseDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SurveyResponseDto"
+              }
+            ]
+          },
+          "meta": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "ApiResponseOfSurveyTemplateDto": {
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SurveyTemplateDto"
               }
             ]
           },
@@ -666051,6 +667769,122 @@
           }
         }
       },
+      "PublicSurveyDto": {
+        "required": [
+          "survey_type",
+          "scale",
+          "locale",
+          "answered",
+          "prompts",
+          "allow_voice_comment",
+          "has_comment",
+          "voice_max_kb"
+        ],
+        "type": "object",
+        "properties": {
+          "survey_type": {
+            "type": "string"
+          },
+          "scale": {
+            "$ref": "#/components/schemas/SurveyScaleDto"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "answered": {
+            "type": "boolean"
+          },
+          "score": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "band": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "prompt": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "prompts": {
+            "$ref": "#/components/schemas/PublicSurveyPromptsDto"
+          },
+          "allow_voice_comment": {
+            "type": "boolean"
+          },
+          "has_comment": {
+            "type": "boolean"
+          },
+          "voice_max_kb": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "PublicSurveyPromptsDto": {
+        "required": [
+          "low",
+          "mid",
+          "high"
+        ],
+        "type": "object",
+        "properties": {
+          "low": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "mid": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "high": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PublicSurveyScoreRequest": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Gets the score.",
+            "format": "int32"
+          },
+          "submitted_via": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Gets how the score arrived."
+          }
+        },
+        "description": "The score sent by the public page."
+      },
       "PublicUptimeDayDto": {
         "required": [
           "day",
@@ -677363,6 +679197,150 @@
               "string"
             ],
             "format": "int32"
+          }
+        }
+      },
+      "RecoveryCaseDto": {
+        "required": [
+          "id",
+          "survey_response_id",
+          "customer_id",
+          "priority",
+          "status",
+          "next_statuses",
+          "sla_due_at",
+          "sla_breached",
+          "churn_risk_updated"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "survey_response_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customer_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customer_name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "account_manager_name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "support_lead_name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "assigned_account_manager_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "assigned_support_lead_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "crm_task_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "priority": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "next_statuses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sla_due_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sla_breached": {
+            "type": "boolean"
+          },
+          "first_contacted_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "resolved_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "churn_risk_updated": {
+            "type": "boolean"
+          },
+          "previous_churn_risk": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "new_churn_risk": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "resolution_summary": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "root_cause_code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "response": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SurveyResponseDto"
+              }
+            ]
+          },
+          "created_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -723985,6 +725963,793 @@
           }
         }
       },
+      "SurveyDefaultsResultDto": {
+        "required": [
+          "created"
+        ],
+        "type": "object",
+        "properties": {
+          "created": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "SurveyDimensions": {
+        "type": "object",
+        "properties": {
+          "department_code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "product_line_code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "branch_code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SurveyDispatchDimensions": {
+        "type": "object",
+        "properties": {
+          "department_code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "technician_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "product_line_code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "branch_code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SurveyDispatchDto": {
+        "required": [
+          "id",
+          "survey_template_id",
+          "customer_id",
+          "trigger_event",
+          "channel",
+          "locale",
+          "status",
+          "metadata"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "survey_template_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "template_code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "survey_type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "customer_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customer_name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "trigger_event": {
+            "type": "string"
+          },
+          "source_entity_type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "source_entity_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "throttle_reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "scheduled_for": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "sent_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "responded_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/SurveyDispatchMetadata"
+          },
+          "created_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "response": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SurveyResponseDto"
+              }
+            ]
+          }
+        }
+      },
+      "SurveyDispatchMetadata": {
+        "type": "object",
+        "properties": {
+          "dimensions": {
+            "$ref": "#/components/schemas/SurveyDispatchDimensions"
+          },
+          "cooldown_days": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "evaluated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SurveyLookupsDto": {
+        "required": [
+          "members"
+        ],
+        "type": "object",
+        "properties": {
+          "survey_types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scales": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SurveyScale"
+            }
+          },
+          "trigger_events": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dispatch_statuses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "throttle_reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bands": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recovery_statuses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recovery_priorities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "group_by": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "submitted_via": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "locales": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "root_causes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SurveyMemberDto"
+            }
+          }
+        }
+      },
+      "SurveyMemberDto": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "SurveyMessageText": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "one_click_label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SurveyProcessResultDto": {
+        "required": [
+          "sent",
+          "failed",
+          "suppressed"
+        ],
+        "type": "object",
+        "properties": {
+          "sent": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "failed": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "suppressed": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "SurveyResponseDto": {
+        "required": [
+          "id",
+          "survey_dispatch_id",
+          "survey_template_id",
+          "customer_id",
+          "survey_type",
+          "score",
+          "normalized_band",
+          "is_detractor",
+          "has_voice",
+          "sentiment_topics",
+          "submitted_via",
+          "initial_clicked_at"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "survey_dispatch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "survey_template_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "template_code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "customer_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customer_name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "survey_type": {
+            "type": "string"
+          },
+          "score": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "normalized_band": {
+            "type": "string"
+          },
+          "is_detractor": {
+            "type": "boolean"
+          },
+          "comment_text": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "has_voice": {
+            "type": "boolean"
+          },
+          "voice_duration_seconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "voice_transcript": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sentiment_score": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "sentiment_label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sentiment_topics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "department_code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "technician_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "product_line_code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "branch_code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "submitted_via": {
+            "type": "string"
+          },
+          "locale": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "initial_clicked_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "comment_updated_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "recovery_case_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "SurveyScale": {
+        "required": [
+          "min",
+          "max",
+          "detractor_threshold"
+        ],
+        "type": "object",
+        "properties": {
+          "min": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "max": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "detractor_threshold": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "SurveyScaleDto": {
+        "required": [
+          "min",
+          "max"
+        ],
+        "type": "object",
+        "properties": {
+          "min": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "max": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "SurveyTemplateDto": {
+        "required": [
+          "id",
+          "code",
+          "name",
+          "survey_type",
+          "scale",
+          "trigger_event",
+          "trigger_filters",
+          "priority",
+          "channels",
+          "delay_hours",
+          "cooldown_days",
+          "effective_detractor_threshold",
+          "sla_hours",
+          "allow_voice_comment",
+          "messages",
+          "follow_up_config",
+          "dimensions",
+          "is_active"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "survey_type": {
+            "type": "string"
+          },
+          "scale": {
+            "$ref": "#/components/schemas/SurveyScaleDto"
+          },
+          "trigger_event": {
+            "type": "string"
+          },
+          "trigger_filters": {
+            "$ref": "#/components/schemas/SurveyTriggerFilters"
+          },
+          "priority": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "delay_hours": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "cooldown_days": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "detractor_threshold": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "effective_detractor_threshold": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "sla_hours": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "allow_voice_comment": {
+            "type": "boolean"
+          },
+          "messages": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SurveyMessageText"
+            }
+          },
+          "follow_up_config": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "dimensions": {
+            "$ref": "#/components/schemas/SurveyDimensions"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "SurveyTriggerFilters": {
+        "type": "object",
+        "properties": {
+          "department_code": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "branch_code": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "product_line_code": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "customer_tier": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "min_amount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
       "SweepDto": {
         "type": "object",
         "properties": {
@@ -754095,6 +756860,12 @@
       "name": "CustomerPortal"
     },
     {
+      "name": "CustomerSatisfaction"
+    },
+    {
+      "name": "CustomerSatisfactionRecovery"
+    },
+    {
       "name": "CustomsAssessments"
     },
     {
@@ -755815,6 +758586,9 @@
     },
     {
       "name": "PublicSigning"
+    },
+    {
+      "name": "PublicSurveys"
     },
     {
       "name": "PurchaseExport"
