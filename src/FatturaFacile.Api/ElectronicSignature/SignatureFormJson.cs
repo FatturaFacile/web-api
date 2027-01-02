@@ -34,8 +34,20 @@ public static class SignatureFormJson
         var root = new Node();
         foreach (var pair in form)
         {
-            var value = pair.Value.Count > 0 ? pair.Value[^1] : null;
-            Insert(root, Segments(pair.Key), value);
+            var segments = Segments(pair.Key);
+
+            // A field repeated as "name[]" appends one item each time; any other repeated field keeps its last value.
+            if (segments[^1].Length == 0)
+            {
+                foreach (var value in pair.Value)
+                {
+                    Insert(root, segments, value);
+                }
+            }
+            else
+            {
+                Insert(root, segments, pair.Value.Count > 0 ? pair.Value[^1] : null);
+            }
         }
 
         return JsonSerializer.SerializeToElement(root.ToJson());
@@ -49,15 +61,11 @@ public static class SignatureFormJson
             return [key];
         }
 
+        // A pair of empty brackets leaves an empty segment: the next item of a list.
         var parts = new List<string> { key[..open] };
         foreach (var piece in key[open..].Split(']', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             parts.Add(piece.TrimStart('['));
-        }
-
-        if (key.EndsWith("[]", StringComparison.Ordinal))
-        {
-            parts.Add(string.Empty);
         }
 
         return [.. parts];
