@@ -111,7 +111,7 @@ public sealed class AssociationsReimbursementsAndImportsTests(AssociationsFactor
         using var locked = await owner.PostAsync($"{path}/attachments", lateForm);
         Assert.Equal(HttpStatusCode.Conflict, locked.StatusCode);
 
-        using var report = await owner.GetAsync($"{Base}/sections/{DateTime.UtcNow.Year}/report");
+        using var report = await owner.GetAsync($"{Base}/sections/{day[..4]}/report");
         var data = await report.DataAsync();
         Assert.Equal(8.75m, data.GetProperty("sections")[0].GetProperty("costs").GetDecimal());
         Assert.Equal(8.75m, data.GetProperty("consolidated").GetProperty("costs").GetDecimal());
@@ -204,7 +204,7 @@ public sealed class AssociationsReimbursementsAndImportsTests(AssociationsFactor
         {
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             var stored = await db.Set<AssociationImportBatch>().IgnoreQueryFilters().AsNoTracking().SingleAsync(b => b.TenantId == seed.World.Tenant);
-            Assert.DoesNotContain("anna@example.com", stored.RowsProtected!, StringComparison.Ordinal);
+            Assert.DoesNotContain("anna@example.com", stored.RowsProtected, StringComparison.Ordinal);
         }
 
         using var wrong = await owner.PostAsJsonAsync($"{path}/commit", new { on_duplicate = "replace" });
