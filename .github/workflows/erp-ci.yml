@@ -39,8 +39,9 @@ jobs:
   build:
     name: Format & Build
     runs-on: ubuntu-24.04
-    # A hung or memory-starved build is cut instead of holding the pipeline until the 6-hour default
-    timeout-minutes: 90
+    # A hung or memory-starved build is cut instead of holding the pipeline until the 6-hour default. A healthy build with
+    # the whole analyzer suite takes more than an hour: Infrastructure compiles the SQLite migrations next to its own code.
+    timeout-minutes: 150
 
     steps:
       # The generated EF Core migrations (two providers, a full model snapshot in every one) make the compilation of the
