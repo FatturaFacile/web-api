@@ -80,19 +80,6 @@ public sealed class OutboxTestHost : IAsyncDisposable
         return host;
     }
 
-    // Applying every migration to every test database takes far longer than the test itself: copy a migrated one.
-    // Identifiers cannot be parameters: both names come from the test run, not from a user.
-    [SuppressMessage("Security", "CA2100:Review SQL queries for security vulnerabilities", Justification = "Database names of the test run.")]
-    private static async Task CopyDatabaseAsync(string template, string database)
-    {
-        var builder = new NpgsqlConnectionStringBuilder(OutboxProviders.PostgreSqlServer) { Pooling = false };
-        await using var connection = new NpgsqlConnection(builder.ConnectionString);
-        await connection.OpenAsync();
-        await using var command = connection.CreateCommand();
-        command.CommandText = $"CREATE DATABASE \"{database}\" TEMPLATE \"{template}\"";
-        _ = await command.ExecuteNonQueryAsync();
-    }
-
     public async Task<Guid> AddTenantAsync(string name)
     {
         await using var scope = Services.CreateAsyncScope();
@@ -160,5 +147,23 @@ public sealed class OutboxTestHost : IAsyncDisposable
         await Services.DisposeAsync();
         SqliteConnection.ClearAllPools();
         Directory.Delete(_directory, recursive: true);
+    }
+
+    /// <summary>
+    /// Copies a migrated database: applying every migration to every test database takes far longer than the test itself.
+    /// Identifiers cannot be parameters, and both names come from the test run, not from a user.
+    /// </summary>
+    /// <param name="template">The migrated database.</param>
+    /// <param name="database">The database to create.</param>
+    /// <returns>A task.</returns>
+    [SuppressMessage("Security", "CA2100:Review SQL queries for security vulnerabilities", Justification = "Database names of the test run.")]
+    private static async Task CopyDatabaseAsync(string template, string database)
+    {
+        var builder = new NpgsqlConnectionStringBuilder(OutboxProviders.PostgreSqlServer) { Pooling = false };
+        await using var connection = new NpgsqlConnection(builder.ConnectionString);
+        await connection.OpenAsync();
+        await using var command = connection.CreateCommand();
+        command.CommandText = $"CREATE DATABASE \"{database}\" TEMPLATE \"{template}\"";
+        _ = await command.ExecuteNonQueryAsync();
     }
 }
